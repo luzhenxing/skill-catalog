@@ -137,6 +137,9 @@ window.__ModuleLoader__.load({
       zh: { red: '红色', orange: '橙色', amber: '琥珀色', yellow: '黄色', lime: '青柠色', green: '绿色', emerald: '翡翠绿', teal: '青色', cyan: '青蓝色', sky: '天蓝色', blue: '蓝色', indigo: '靛蓝色', violet: '紫罗兰色', purple: '紫色', pink: '粉色', slate: '灰色' },
       en: { red: 'Red', orange: 'Orange', amber: 'Amber', yellow: 'Yellow', lime: 'Lime', green: 'Green', emerald: 'Emerald', teal: 'Teal', cyan: 'Cyan', sky: 'Sky blue', blue: 'Blue', indigo: 'Indigo', violet: 'Violet', purple: 'Purple', pink: 'Pink', slate: 'Slate' },
     };
+    const colorStepKeys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    // The tag-card palette is a fixed 8-column grid, so Up/Down move by a full row.
+    const tagCardColorStepKeys = { ArrowRight: 1, ArrowDown: 8, ArrowLeft: -1, ArrowUp: -8 };
     const identity = skill => JSON.stringify([skill.provider, skill.source, skill.path ?? skill.resourceBase ?? null, skill.name]);
     const copy = {
       zh: {
@@ -154,6 +157,7 @@ window.__ModuleLoader__.load({
         completeSummaries: '补完说明', stopSummarizing: '停止', summarizing: '正在调用大模型补全说明…', summaryProgress: '已补全 {completed} 项，正在继续处理剩余 {remaining} 项…', summaryDone: '已补全 {completed} 项说明。', summaryUpToDate: '所有 Skill 都已有说明。', summaryCancelled: '已停止补全，本次完成 {completed} 项，剩余 {remaining} 项。', summaryStopped: '本次补全 {completed} 项，剩余 {remaining} 项未完成，可稍后重试。', summaryFailed: '“{name}”生成失败；本次已补全 {completed} 项，剩余 {remaining} 项，可稍后重试。', summaryError: '补全说明失败，请稍后重试。', summaryNoModel: '当前会话没有可用模型，无法补全说明。', summaryConflicts: '另有 {count} 个同名但原文不同的 Skill；说明 JSON 按名称保存，因此未自动补全。',
         addTag: '＋ 标签', tagPanelFor: '为 {name} 选择标签', tagPanelHint: '勾选即保存，可多选；新建的标签会自动贴给当前 Skill。', tagsSaved: '标签已保存', tagCreated: '标签已创建', tagUpdated: '标签已更新', tagDeleted: '标签已删除', tagSaveError: '标签保存失败，请重试。', tagNameInvalid: '标签名称需为 1–12 个字。', tagDuplicate: '已有同名标签。',
         newTagName: '新标签名称', createTag: '新建并贴上', tagColor: '标签颜色', managerNewTag: '新建标签', managerNewTagHint: '新标签只加入标签库，不会自动贴给任何 Skill；可在卡片上按需添加。', createGlobalTag: '新建标签', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', presetLocked: '预置标签：不可删除，可改名或换色', filterGroupLabel: '按标签筛选', showAllTags: '展开全部（{count}）', showAllTagsAria: '展开全部标签，共 {count} 个', collapseTags: '收起标签', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
+        editTag: '编辑', editTagColor: '改色', tagFieldName: '名称', tagFieldColor: '颜色', tagSaving: '保存中…', tagDeleting: '删除中…', tagSaved: '已保存', tagUnsaved: '有未保存的修改', tagUnsavedShort: '未保存', tagKeepEditing: '继续编辑', tagDiscard: '放弃修改',
       },
       en: {
         title: 'Skills', subtitle: 'Available in this session · organize your skills with tags', close: 'Close skill list',
@@ -170,6 +174,7 @@ window.__ModuleLoader__.load({
         completeSummaries: 'Complete descriptions', stopSummarizing: 'Stop', summarizing: 'Asking the model for descriptions…', summaryProgress: 'Completed {completed}; continuing with {remaining} remaining…', summaryDone: 'Completed {completed} descriptions.', summaryUpToDate: 'Every skill already has a description.', summaryCancelled: 'Stopped after completing {completed}; {remaining} remain.', summaryStopped: 'Completed {completed}; {remaining} remain. Try again later.', summaryFailed: '“{name}” failed; completed {completed} and {remaining} remain. Try again later.', summaryError: 'Could not complete descriptions. Try again later.', summaryNoModel: 'No model is available for this session.', summaryConflicts: '{count} same-name skill(s) have different source text and were not auto-filled because the JSON is keyed by name.',
         addTag: '＋ Tag', tagPanelFor: 'Choose tags for {name}', tagPanelHint: 'Selections save immediately. New tags are applied to this skill.', tagsSaved: 'Tags saved', tagCreated: 'Tag created', tagUpdated: 'Tag updated', tagDeleted: 'Tag deleted', tagSaveError: 'Could not save tags. Try again.', tagNameInvalid: 'Tag names must be 1–12 characters.', tagDuplicate: 'A tag with this name already exists.',
         newTagName: 'New tag name', createTag: 'Create and apply', tagColor: 'Tag color', managerNewTag: 'New tag', managerNewTagHint: 'New tags are added to the library only. Apply them from a skill card when needed.', createGlobalTag: 'Create tag', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', presetLocked: 'Preset tag: cannot be deleted; you can rename or recolor it', filterGroupLabel: 'Filter by tag', showAllTags: 'Show all ({count})', showAllTagsAria: 'Show all {count} tags', collapseTags: 'Collapse tags', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
+        editTag: 'Edit', editTagColor: 'Recolor', tagFieldName: 'Name', tagFieldColor: 'Color', tagSaving: 'Saving…', tagDeleting: 'Deleting…', tagSaved: 'Saved', tagUnsaved: 'Unsaved changes', tagUnsavedShort: 'Unsaved', tagKeepEditing: 'Keep editing', tagDiscard: 'Discard',
       },
     };
     const safeTagName = value => {
@@ -181,6 +186,11 @@ window.__ModuleLoader__.load({
     const validTagCatalog = data => !!data && Array.isArray(data.skills) && Array.isArray(data.tags);
     const PRESET_TAG_IDS = new Set(['self', 'third-party']);
     const isProtectedTag = tag => !!tag && (tag.builtin === true || PRESET_TAG_IDS.has(tag.id));
+    const isTagCardDirty = (tag, edit) => {
+      if (!tag) return false;
+      const current = edit || { name: tag.name, color: tag.color };
+      return tag.builtin === true ? current.color !== tag.color : current.name !== tag.name || current.color !== tag.color;
+    };
     const sortTagsByUsage = tags => (Array.isArray(tags) ? tags : []).map((tag, index) => ({
       tag,
       index,
@@ -248,7 +258,7 @@ window.__ModuleLoader__.load({
         return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
       } catch { return ''; }
     };
-    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, isProtectedTag, sortTagsByUsage, wrappedRowCount, fitFilterTags, TAG_COLORS });
+    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, isProtectedTag, isTagCardDirty, sortTagsByUsage, wrappedRowCount, fitFilterTags, TAG_COLORS });
     function Icon() {
       // Lucide book-open-check v1.69.0 (ISC); see README for source and license notice.
       return h('svg', { viewBox: '0 0 24 24', width: 17, height: 17, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
@@ -343,12 +353,30 @@ window.__ModuleLoader__.load({
       const [tagManager, setTagManager] = React.useState(false);
       const [newTag, setNewTag] = React.useState({ name: '', color: TAG_COLORS[0] });
       const [managerNewTag, setManagerNewTag] = React.useState({ name: '', color: TAG_COLORS[0] });
-      const [managerEdits, setManagerEdits] = React.useState({});
-      const [confirmDeleteId, setConfirmDeleteId] = React.useState(null);
+      const [tagCardOpen, setTagCardOpen] = React.useState({});
+      const [tagCardEdits, setTagCardEdits] = React.useState({});
+      const [tagCardFeedback, setTagCardFeedback] = React.useState({});
+      const [tagCardDeleteId, setTagCardDeleteId] = React.useState(null);
+      const [tagCardDiscardId, setTagCardDiscardId] = React.useState(null);
+      const [tagCardBusy, setTagCardBusy] = React.useState({ id: null, kind: '' });
+      const [managerCloseTarget, setManagerCloseTarget] = React.useState('');
       const [tagFeedback, setTagFeedback] = React.useState(null);
       const [revision, refresh] = React.useReducer(n => n + 1, 0);
       const [summaryState, setSummaryState] = React.useState(null);
       const tagInFlight = React.useRef(false);
+      const managerColorRefs = React.useRef([]);
+      const managerInputRef = React.useRef(null);
+      const tagCardNoticeTimers = React.useRef({});
+      const tagCardNameRefs = React.useRef({});
+      const tagCardSwatchRefs = React.useRef({});
+      const tagCardEditRefs = React.useRef({});
+      const tagCardSaveRefs = React.useRef({});
+      const tagCardDeleteRefs = React.useRef({});
+      const tagCardCancelDeleteRefs = React.useRef({});
+      const tagCardConfirmDeleteRefs = React.useRef({});
+      const tagCardConfirmBoxRefs = React.useRef({});
+      const tagCardKeepRefs = React.useRef({});
+      const tagCardDiscardRefs = React.useRef({});
       const summaryController = React.useRef(null);
       if (!summaryController.current) summaryController.current = createSummaryController();
       const summaryAbort = React.useRef(null);
@@ -357,13 +385,13 @@ window.__ModuleLoader__.load({
       const detailRequestSeq = React.useRef(new Map());
       const dialogRef = React.useRef(null);
       const tagUiRef = React.useRef({});
-      tagUiRef.current = { editor: tagEditor, manager: tagManager, confirmDelete: confirmDeleteId };
+      tagUiRef.current = { editor: tagEditor, manager: tagManager, escape: handleTagEscape };
       React.useEffect(() => {
         if (!activeSession) { setSummaryState(null); return; }
         const sessionId = activeSession.sessionId;
         const controller = new AbortController();
         tagInFlight.current = false; setTagBusy(false); setTagEditor(null); setTagManager(false);
-        setNewTag({ name: '', color: TAG_COLORS[0] }); setManagerNewTag({ name: '', color: TAG_COLORS[0] }); setManagerEdits({}); setConfirmDeleteId(null);
+        setNewTag({ name: '', color: TAG_COLORS[0] }); setManagerNewTag({ name: '', color: TAG_COLORS[0] }); clearTagCardState();
         setTagFeedback(null);
         summaryController.current.cancel(); summaryAbort.current?.abort(); summaryAbort.current = null; setSummaryState(null);
         requestController.current = controller;
@@ -374,7 +402,7 @@ window.__ModuleLoader__.load({
         getJson(sessionId, null, controller.signal).then(data => {
           if (!controller.signal.aborted && view()?.sessionId === sessionId) setCatalog({ sessionId, revision, ...data });
         }).catch(e => { if (!controller.signal.aborted && view()?.sessionId === sessionId) setError(e.message); }).finally(() => { if (!controller.signal.aborted && view()?.sessionId === sessionId) setLoading(false); });
-        return () => { controller.abort(); detailController.current?.abort(); tagInFlight.current = false; summaryController.current.cancel(); summaryAbort.current?.abort(); if (requestController.current === controller) requestController.current = null; };
+        return () => { controller.abort(); detailController.current?.abort(); tagInFlight.current = false; clearTagCardNoticeTimers(); summaryController.current.cancel(); summaryAbort.current?.abort(); if (requestController.current === controller) requestController.current = null; };
       }, [activeSession?.sessionId, revision]);
       React.useEffect(() => {
         if (!activeSession) return;
@@ -385,10 +413,8 @@ window.__ModuleLoader__.load({
           if (event.key === 'Escape') {
             event.preventDefault();
             const ui = tagUiRef.current || {};
-            if (ui.confirmDelete) { setConfirmDeleteId(null); return; }
-            if (ui.manager) { closeTagManager(); return; }
-            if (ui.editor) { closeTagEditor(); return; }
-            publish(null); return;
+            if (typeof ui.escape === 'function') ui.escape();
+            return;
           }
           if (event.key !== 'Tab' || !dialog) return;
           const focusables = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(element => element.getClientRects().length);
@@ -435,9 +461,34 @@ window.__ModuleLoader__.load({
         setNewTag({ name: '', color: TAG_COLORS[0] });
         setTagFeedback(null);
       }
+      function clearTagCardNoticeTimer(tagId) {
+        const timer = tagCardNoticeTimers.current[tagId];
+        if (timer) { clearTimeout(timer); delete tagCardNoticeTimers.current[tagId]; }
+      }
+      function clearTagCardNoticeTimers() {
+        for (const timer of Object.values(tagCardNoticeTimers.current)) clearTimeout(timer);
+        tagCardNoticeTimers.current = {};
+      }
+      function clearTagCardState() {
+        clearTagCardNoticeTimers();
+        setTagCardOpen({});
+        setTagCardEdits({});
+        setTagCardFeedback({});
+        setTagCardDeleteId(null);
+        setTagCardDiscardId(null);
+        setTagCardBusy({ id: null, kind: '' });
+        setManagerCloseTarget('');
+      }
+      function setTagCardFeedbackFor(tagId, value) {
+        setTagCardFeedback(prev => {
+          const next = { ...prev };
+          if (value === null) delete next[tagId]; else next[tagId] = value;
+          return next;
+        });
+      }
       function closeTagManager() {
         setTagManager(false);
-        setConfirmDeleteId(null);
+        clearTagCardState();
         setTagFeedback(null);
       }
       function toggleTagEditor(skill) {
@@ -446,9 +497,8 @@ window.__ModuleLoader__.load({
         else { setTagEditor(key); setNewTag({ name: '', color: TAG_COLORS[0] }); setTagFeedback(null); }
       }
       function openTagManager() {
-        setManagerEdits(Object.fromEntries(currentTags.map(tag => [tag.id, { name: tag.name, color: tag.color }])));
+        clearTagCardState();
         setManagerNewTag({ name: '', color: TAG_COLORS[0] });
-        setConfirmDeleteId(null);
         setTagEditor(null);
         setTagFeedback(null);
         setTagManager(true);
@@ -502,30 +552,271 @@ window.__ModuleLoader__.load({
         if (currentTags.some(tag => tag.name.toLowerCase() === name.toLowerCase())) { setTagFeedback({ kind: 'error', text: t.tagDuplicate }); return; }
         const data = await sendTagMutation('create', { name, color: TAG_COLORS.includes(managerNewTag.color) ? managerNewTag.color : TAG_COLORS[0] }, t.tagCreated, t.tagDuplicate);
         if (data) {
-          const fresh = data.tags.find(item => item.name.toLowerCase() === name.toLowerCase());
-          if (fresh) setManagerEdits(prev => ({ ...prev, [fresh.id]: { name: fresh.name, color: fresh.color } }));
           setManagerNewTag({ name: '', color: TAG_COLORS[0] });
+          setTimeout(() => managerInputRef.current?.focus(), 0);
         }
       }
-      async function updateManagedTag(tag) {
-        const edit = managerEdits[tag.id];
-        if (!edit || tagBusy || tagInFlight.current) return;
-        const name = tag.builtin ? tag.name : safeTagName(edit.name);
-        if (!name) { setTagFeedback({ kind: 'error', text: t.tagNameInvalid }); return; }
-        if (!tag.builtin && currentTags.some(other => other.id !== tag.id && other.name.toLowerCase() === name.toLowerCase())) { setTagFeedback({ kind: 'error', text: t.tagDuplicate }); return; }
-        const data = await sendTagMutation('update', { tagId: tag.id, name, color: edit.color }, t.tagUpdated, t.tagDuplicate);
-        if (data) {
-          const fresh = data.tags.find(item => item.id === tag.id);
-          if (fresh) setManagerEdits(prev => ({ ...prev, [tag.id]: { name: fresh.name, color: fresh.color } }));
+      function focusTagCardAfter(tagId, delay = 40) {
+        setTimeout(() => {
+          const el = tagCardNameRefs.current[tagId] || tagCardEditRefs.current[tagId];
+          if (el) el.focus();
+        }, delay);
+      }
+      function focusTagCardSwatch(tagId, color) {
+        setTimeout(() => tagCardSwatchRefs.current[tagId + ':' + color]?.focus(), 0);
+      }
+      function openTagCard(tag) {
+        if (tagBusy || tagInFlight.current) return;
+        clearTagCardNoticeTimer(tag.id);
+        setTagCardOpen(prev => ({ ...prev, [tag.id]: true }));
+        setTagCardEdits(prev => prev[tag.id] ? prev : ({ ...prev, [tag.id]: { name: tag.name, color: tag.color } }));
+        setTagCardDeleteId(null);
+        setTagCardDiscardId(null);
+        setManagerCloseTarget('');
+        setTagCardFeedbackFor(tag.id, null);
+        focusTagCardAfter(tag.id);
+      }
+      function editTagCardDraft(tag, change) {
+        setTagCardEdits(prev => {
+          const current = prev[tag.id] || { name: tag.name, color: tag.color };
+          return { ...prev, [tag.id]: { ...current, ...change } };
+        });
+        setTagCardFeedback(prev => {
+          if (!prev[tag.id]) return prev;
+          const next = { ...prev };
+          delete next[tag.id];
+          return next;
+        });
+        setTagCardDiscardId(null);
+        setManagerCloseTarget('');
+      }
+      function closeTagCard(tag) {
+        clearTagCardNoticeTimer(tag.id);
+        setTagCardOpen(prev => { const next = { ...prev }; delete next[tag.id]; return next; });
+        setTagCardEdits(prev => { const next = { ...prev }; delete next[tag.id]; return next; });
+        setTagCardDeleteId(null);
+        setTagCardDiscardId(null);
+        setManagerCloseTarget('');
+        setTagCardFeedbackFor(tag.id, null);
+        setTimeout(() => tagCardEditRefs.current[tag.id]?.focus(), 40);
+      }
+      function findDirtyTagCard(open = tagCardOpen, edits = tagCardEdits) {
+        return currentTags.find(tag => open[tag.id] && edits[tag.id] && isTagCardDirty(tag, edits[tag.id]));
+      }
+      function showManagerCloseGuard(target, dirtyTag) {
+        if (!dirtyTag) {
+          if (target === 'drawer') { publish(null); return; }
+          closeTagManager();
+          setTimeout(() => dialogRef.current?.querySelector('.sc-manage-tags')?.focus(), 50);
+          return;
+        }
+        setManagerCloseTarget(target);
+        setTagCardDeleteId(null);
+        setTagCardDiscardId(dirtyTag.id);
+        setTimeout(() => {
+          const keep = tagCardKeepRefs.current[dirtyTag.id];
+          if (keep?.scrollIntoView) keep.scrollIntoView({ block: 'nearest' });
+          keep?.focus();
+        }, 60);
+      }
+      function requestCloseTagManager() {
+        if (tagInFlight.current) return;
+        if (tagCardDiscardId) { tagCardKeepRefs.current[tagCardDiscardId]?.focus(); return; }
+        showManagerCloseGuard('manager', findDirtyTagCard());
+      }
+      function requestCloseDrawer() {
+        if (tagInFlight.current) return;
+        if (tagManager) {
+          if (tagCardDiscardId) { tagCardKeepRefs.current[tagCardDiscardId]?.focus(); return; }
+          const dirtyTag = findDirtyTagCard();
+          if (dirtyTag) { showManagerCloseGuard('drawer', dirtyTag); return; }
+        }
+        publish(null);
+      }
+      function requestCancelTagCard(tag) {
+        if (!tag || tagBusy || tagInFlight.current) return;
+        if (isTagCardDirty(tag, tagCardEdits[tag.id])) {
+          setTagCardDeleteId(null);
+          setManagerCloseTarget('');
+          setTagCardDiscardId(tag.id);
+          setTimeout(() => tagCardKeepRefs.current[tag.id]?.focus(), 40);
+        } else closeTagCard(tag);
+      }
+      function keepEditingTagCard(tag) {
+        if (!tag || tagBusy || tagInFlight.current) return;
+        setTagCardDiscardId(null);
+        setManagerCloseTarget('');
+        setTimeout(() => {
+          const edit = tagCardEdits[tag.id];
+          const color = edit?.color || tag.color;
+          const el = tag.builtin === true ? tagCardSwatchRefs.current[tag.id + ':' + color] : tagCardNameRefs.current[tag.id];
+          (el || tagCardNameRefs.current[tag.id] || tagCardEditRefs.current[tag.id])?.focus();
+        }, 40);
+      }
+      function discardTagCardChanges(tag) {
+        if (!tag || tagBusy || tagInFlight.current) return;
+        const target = managerCloseTarget;
+        if (target === 'drawer') {
+          clearTagCardState();
+          publish(null);
+          return;
+        }
+        if (target === 'manager') { closeTagManager(); setTimeout(() => dialogRef.current?.querySelector('.sc-manage-tags')?.focus(), 50); return; }
+        closeTagCard(tag);
+      }
+      function handleTagEscape() {
+        if (tagInFlight.current) return;
+        if (tagManager) {
+          if (tagCardDeleteId) {
+            const id = tagCardDeleteId;
+            setTagCardDeleteId(null);
+            setTimeout(() => tagCardDeleteRefs.current[id]?.focus(), 30);
+            return;
+          }
+          if (tagCardDiscardId) {
+            const tag = currentTags.find(item => item.id === tagCardDiscardId);
+            if (tag) keepEditingTagCard(tag);
+            return;
+          }
+          const activeEl = document.activeElement;
+          const card = activeEl && typeof activeEl.closest === 'function' ? activeEl.closest('[data-tag-card]') : null;
+          const cardId = card ? card.getAttribute('data-tag-card') : null;
+          if (cardId && tagCardOpen[cardId]) {
+            const tag = currentTags.find(item => item.id === cardId);
+            if (tag) { requestCancelTagCard(tag); return; }
+          }
+          const dirtyTag = findDirtyTagCard();
+          if (dirtyTag) { requestCancelTagCard(dirtyTag); return; }
+          requestCloseTagManager();
+          return;
+        }
+        if (tagEditor) { closeTagEditor(); return; }
+        publish(null);
+      }
+      function scheduleCardNoticeDismiss(tagId, message) {
+        clearTagCardNoticeTimer(tagId);
+        tagCardNoticeTimers.current[tagId] = setTimeout(() => {
+          delete tagCardNoticeTimers.current[tagId];
+          setTagCardFeedback(prev => {
+            const current = prev[tagId];
+            if (!current || current.kind !== 'notice' || current.text !== message) return prev;
+            const next = { ...prev };
+            delete next[tagId];
+            return next;
+          });
+        }, 5000);
+      }
+      async function mutateTagCard(tagId, action, params, kind, successMessage, duplicateMessage = t.tagSaveError) {
+        const sessionId = activeSession.sessionId;
+        if (tagInFlight.current) return { error: { code: 'busy' } };
+        if (!catalog || catalog.sessionId !== sessionId || catalog.revision !== revision || view()?.sessionId !== sessionId) return { error: { code: 'stale' } };
+        const controller = requestController.current;
+        if (!controller || controller.signal.aborted) return { error: { code: 'stale' } };
+        tagInFlight.current = true;
+        setTagBusy(true);
+        setTagFeedback(null);
+        setTagCardBusy({ id: tagId, kind });
+        try {
+          const data = await requestTagAction(sessionId, action, params, controller.signal);
+          if (controller.signal.aborted || view()?.sessionId !== sessionId) return { error: { code: 'stale' } };
+          if (!validTagCatalog(data)) throw new Error('Invalid tag response');
+          setCatalog({ sessionId, revision, ...data });
+          setTagCardFeedbackFor(tagId, { kind: 'notice', text: successMessage });
+          return { data };
+        } catch (e) {
+          if (!controller.signal.aborted && view()?.sessionId === sessionId) {
+            const code = e?.code || 'network';
+            const text = code === 'duplicate-name' && duplicateMessage ? duplicateMessage : t.tagSaveError;
+            setTagCardFeedbackFor(tagId, { kind: 'error', text, code });
+            return { error: { code, message: e?.message || '' } };
+          }
+          return { error: { code: 'stale' } };
+        } finally {
+          if (!controller.signal.aborted) {
+            tagInFlight.current = false;
+            if (view()?.sessionId === sessionId) {
+              setTagBusy(false);
+              setTagCardBusy({ id: null, kind: '' });
+            }
+          }
         }
       }
-      async function deleteManagedTag(tag) {
+      async function saveTagCard(tag) {
+        if (tagBusy || tagInFlight.current) return;
+        const edit = tagCardEdits[tag.id] || { name: tag.name, color: tag.color };
+        const name = tag.builtin === true ? tag.name : safeTagName(edit.name);
+        if (!tag.builtin && !name) {
+          setTagCardFeedbackFor(tag.id, { kind: 'error', text: t.tagNameInvalid, code: 'invalid-name' });
+          focusTagCardAfter(tag.id);
+          return;
+        }
+        if (!tag.builtin && currentTags.some(other => other.id !== tag.id && other.name.toLowerCase() === name.toLowerCase())) {
+          setTagCardFeedbackFor(tag.id, { kind: 'error', text: t.tagDuplicate, code: 'duplicate-name' });
+          focusTagCardAfter(tag.id);
+          return;
+        }
+        const result = await mutateTagCard(tag.id, 'update', { tagId: tag.id, name, color: edit.color }, 'save', t.tagSaved, t.tagDuplicate);
+        if (result.data) {
+          const fresh = result.data.tags.find(item => item.id === tag.id);
+          setTagCardEdits(prev => {
+            const next = { ...prev };
+            if (fresh) next[tag.id] = { name: fresh.name, color: fresh.color }; else delete next[tag.id];
+            return next;
+          });
+          setTagCardOpen(prev => { const next = { ...prev }; delete next[tag.id]; return next; });
+          setTagCardDeleteId(null);
+          setTagCardDiscardId(null);
+          setManagerCloseTarget('');
+          setTimeout(() => {
+            const activeEl = document.activeElement;
+            if (!activeEl || activeEl === document.body || activeEl.closest?.('[data-tag-card]')?.getAttribute('data-tag-card') === tag.id) tagCardEditRefs.current[tag.id]?.focus();
+          }, 40);
+          scheduleCardNoticeDismiss(tag.id, t.tagSaved);
+        } else if (result.error?.code === 'duplicate-name' || result.error?.code === 'invalid-name') {
+          focusTagCardAfter(tag.id);
+        } else if (result.error?.code !== 'busy' && result.error?.code !== 'stale') {
+          setTimeout(() => {
+            const activeEl = document.activeElement;
+            if (!activeEl || activeEl === document.body || activeEl.closest?.('[data-tag-card]')?.getAttribute('data-tag-card') === tag.id) tagCardSaveRefs.current[tag.id]?.focus();
+          }, 40);
+        }
+      }
+      function startTagCardDelete(tag) {
         if (!tag || isProtectedTag(tag) || tagBusy || tagInFlight.current) return;
-        const data = await sendTagMutation('delete', { tagId: tag.id }, t.tagDeleted);
-        if (data) {
-          setConfirmDeleteId(null);
+        setTagCardDiscardId(null);
+        setManagerCloseTarget('');
+        setTagCardDeleteId(tag.id);
+        setTimeout(() => {
+          const box = tagCardConfirmBoxRefs.current[tag.id];
+          if (box?.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+          tagCardCancelDeleteRefs.current[tag.id]?.focus({ preventScroll: true });
+        }, 50);
+      }
+      function cancelTagCardDelete(tagId) {
+        if (tagInFlight.current || (tagCardBusy.id === tagId && tagCardBusy.kind === 'delete')) return;
+        setTagCardDeleteId(null);
+        setTimeout(() => tagCardDeleteRefs.current[tagId]?.focus(), 30);
+      }
+      async function confirmTagCardDelete(tag) {
+        if (!tag || isProtectedTag(tag) || tagBusy || tagInFlight.current) return;
+        const index = currentTags.findIndex(item => item.id === tag.id);
+        const neighbor = currentTags[index + 1] || currentTags[index - 1] || null;
+        const result = await mutateTagCard(tag.id, 'delete', { tagId: tag.id }, 'delete', t.tagDeleted, '');
+        if (result.data) {
+          clearTagCardNoticeTimer(tag.id);
+          setTagCardOpen(prev => { const next = { ...prev }; delete next[tag.id]; return next; });
+          setTagCardEdits(prev => { const next = { ...prev }; delete next[tag.id]; return next; });
+          setTagCardFeedback(prev => { const next = { ...prev }; delete next[tag.id]; return next; });
+          setTagCardDeleteId(null);
+          setTagCardDiscardId(null);
+          setManagerCloseTarget('');
           if (filter === tag.id) setFilter('all');
-          setManagerEdits(prev => { const next = { ...prev }; delete next[tag.id]; return next; });
+          setTimeout(() => {
+            if (neighbor) tagCardEditRefs.current[neighbor.id]?.focus();
+            else dialogRef.current?.querySelector('.sc-manager-head .sc-icon-button')?.focus();
+          }, 60);
+        } else if (result.error?.code !== 'busy' && result.error?.code !== 'stale') {
+          setTimeout(() => tagCardConfirmDeleteRefs.current[tag.id]?.focus(), 40);
         }
       }
       async function expand(skill) {
@@ -604,12 +895,12 @@ window.__ModuleLoader__.load({
       }
       if (!summaryMessage && summaryAmbiguous > 0) summaryMessage = t.summaryConflicts.replace('{count}', String(summaryAmbiguous));
       return h('div', { className: 'sc-layer' },
-        h('div', { className: 'sc-backdrop', onClick: () => publish(null) }),
+        h('div', { className: 'sc-backdrop', onClick: requestCloseDrawer }),
         h('aside', { className: 'sc-drawer', role: 'dialog', 'aria-modal': true, 'aria-label': t.title, tabIndex: -1, ref: dialogRef },
           h('header', { className: 'sc-header' }, h('div', null, h('div', { className: 'sc-eyebrow' }, 'WORKSPACE / SKILLS'), h('h2', null, t.title), h('p', null, t.subtitle)),
             h('div', { className: 'sc-header-actions' },
               h('div', { className: 'sc-language', role: 'group', 'aria-label': 'Language / 语言' }, ['zh', 'en'].map(value => btn(value === 'zh' ? '中文' : 'English', () => setLanguage(value), 'sc-language-button' + (language === value ? ' sc-language-active' : ''), { key: value, 'aria-pressed': language === value }))),
-              btn('×', () => publish(null), 'sc-close', { 'aria-label': t.close }))),
+              btn('×', requestCloseDrawer, 'sc-close', { 'aria-label': t.close }))),
           h('div', { className: 'sc-controls' },
             h('input', { className: 'sc-search', type: 'search', placeholder: t.search, value: search, onChange: e => setSearch(e.target.value), 'aria-label': t.search }),
             h(FilterBar, { tags: currentTags, activeFilter, disabled: !currentCatalog || loading || tagBusy, language, t, onChoose: chooseFilter, onManage: openTagManager })),
@@ -676,41 +967,115 @@ window.__ModuleLoader__.load({
             })),
           h('footer', { className: 'sc-footer' }, t.footer),
           tagManager && currentCatalog && h('section', { className: 'sc-tag-manager', role: 'region', 'aria-label': t.manageTags },
-            h('div', { className: 'sc-manager-head' }, h('div', null, h('div', { className: 'sc-eyebrow' }, 'WORKSPACE / TAGS'), h('h3', null, t.manageTags)), btn('×', closeTagManager, 'sc-icon-button', { 'aria-label': t.closeManager })),
+            h('div', { className: 'sc-manager-head' }, h('div', null, h('div', { className: 'sc-eyebrow' }, 'WORKSPACE / TAGS'), h('h3', null, t.manageTags)), btn('×', requestCloseTagManager, 'sc-icon-button', { 'aria-label': t.closeManager })),
             h('div', { className: 'sc-manager-fixed' },
               tagFeedback && h('p', { className: tagFeedback.kind === 'error' ? 'sc-alert' : 'sc-notice', role: tagFeedback.kind === 'error' ? 'alert' : 'status' }, tagFeedback.text),
-              h('div', { className: 'sc-manager-create' },
-                h('div', { className: 'sc-manager-create-head' }, h('span', { className: 'sc-manager-create-mark', 'aria-hidden': 'true' }, '+'), h('strong', null, t.managerNewTag)),
-              h('p', { className: 'sc-tag-hint' }, t.managerNewTagHint),
-              h('div', { className: 'sc-tag-create' },
-                h('input', { className: 'sc-tag-name-input', type: 'text', placeholder: t.newTagName, 'aria-label': t.newTagName, maxLength: 12, value: managerNewTag.name, disabled: tagBusy, onChange: e => setManagerNewTag(prev => ({ ...prev, name: e.target.value })), onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); createManagedTag(); } } }),
-                h('div', { className: 'sc-swatches', role: 'radiogroup', 'aria-label': t.tagColor }, TAG_COLORS.map(color => h('button', { key: color, type: 'button', role: 'radio', 'aria-checked': managerNewTag.color === color, 'aria-label': colorLabels[language][color], title: colorLabels[language][color], disabled: tagBusy, className: 'sc-swatch sc-swatch-' + color + (managerNewTag.color === color ? ' sc-swatch-active' : ''), onClick: () => setManagerNewTag(prev => ({ ...prev, color })) }))),
-                btn(t.createGlobalTag, createManagedTag, 'sc-tag-create-button', { disabled: tagBusy || !safeTagName(managerNewTag.name) })))),
+              h('section', { className: 'sc-manager-create', 'aria-label': t.managerNewTag },
+                h('div', { className: 'sc-manager-create-head' },
+                  h('span', { className: 'sc-manager-create-mark', 'aria-hidden': 'true' }, '+'),
+                  h('strong', null, t.managerNewTag)),
+                h('p', { className: 'sc-tag-hint' }, t.managerNewTagHint),
+                h('div', { className: 'sc-manager-create-row' },
+                  h('input', { ref: managerInputRef, className: 'sc-manager-create-input', type: 'text', placeholder: t.newTagName, 'aria-label': t.newTagName, maxLength: 12, autoComplete: 'off', spellCheck: false, value: managerNewTag.name, disabled: tagBusy, onChange: e => setManagerNewTag(prev => ({ ...prev, name: e.target.value })), onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); createManagedTag(); } } }),
+                  btn(t.createGlobalTag, createManagedTag, 'sc-manager-create-submit', { disabled: tagBusy || !safeTagName(managerNewTag.name) })),
+                h('div', { className: 'sc-manager-colors', role: 'radiogroup', 'aria-label': t.tagColor }, TAG_COLORS.map((color, index) => h('button', {
+                  key: color, ref: el => { managerColorRefs.current[index] = el; }, type: 'button', role: 'radio', tabIndex: managerNewTag.color === color ? 0 : -1,
+                  'aria-checked': managerNewTag.color === color, 'aria-label': colorLabels[language][color], title: colorLabels[language][color], disabled: tagBusy,
+                  className: 'sc-manager-color sc-tag-' + color + (managerNewTag.color === color ? ' sc-manager-color-on' : ''),
+                  onClick: () => setManagerNewTag(prev => ({ ...prev, color })),
+                  onKeyDown: e => {
+                    let next = null;
+                    if (e.key in colorStepKeys) next = (index + colorStepKeys[e.key] + TAG_COLORS.length) % TAG_COLORS.length;
+                    else if (e.key === 'Home') next = 0;
+                    else if (e.key === 'End') next = TAG_COLORS.length - 1;
+                    if (next === null) return;
+                    e.preventDefault();
+                    setManagerNewTag(prev => ({ ...prev, color: TAG_COLORS[next] }));
+                    setTimeout(() => managerColorRefs.current[next]?.focus(), 0);
+                  },
+                }))))),
             h('div', { className: 'sc-manager-scroll' },
-              h('div', { className: 'sc-manager-list' }, currentTags.map(tag => {
-              const edit = managerEdits[tag.id] || { name: tag.name, color: tag.color };
-              const protectedTag = isProtectedTag(tag);
-              const confirming = confirmDeleteId === tag.id && !protectedTag;
-              const usage = Number.isSafeInteger(tag.usageCount) ? tag.usageCount : 0;
-              const dirty = (!tag.builtin && (edit.name !== tag.name || edit.color !== tag.color)) || (tag.builtin === true && edit.color !== tag.color);
-              const setEdit = change => setManagerEdits(prev => ({ ...prev, [tag.id]: { ...(prev[tag.id] || edit), ...change } }));
-              const previewName = safeTagName(edit.name) || tag.name;
-              return h('div', { className: 'sc-manager-tag', key: tag.id },
-                h('div', { className: 'sc-manager-top' },
-                  h('input', { className: 'sc-manager-name', type: 'text', maxLength: 12, readOnly: tag.builtin === true, value: tag.builtin ? tag.name : edit.name, disabled: tagBusy, 'aria-label': `${t.tagNameLabel} · ${tag.name}`, onChange: e => setEdit({ name: e.target.value }) }),
-                  tagPill({ ...tag, name: previewName, color: TAG_COLORS.includes(edit.color) ? edit.color : tag.color })),
-                h('div', { className: 'sc-manager-meta' }, h('span', null, t.tagUsage.replace('{count}', String(usage))), protectedTag && h('span', { className: 'sc-manager-lock' }, tag.builtin === true ? t.builtinLocked : t.presetLocked)),
-                h('div', { className: 'sc-swatches', role: 'radiogroup', 'aria-label': `${t.tagColor} · ${tag.name}` }, TAG_COLORS.map(color => h('button', { key: color, type: 'button', role: 'radio', 'aria-checked': edit.color === color, 'aria-label': colorLabels[language][color], title: colorLabels[language][color], disabled: tagBusy, className: 'sc-swatch sc-swatch-' + color + (edit.color === color ? ' sc-swatch-active' : ''), onClick: () => setEdit({ color }) }))),
-                h('div', { className: 'sc-manager-actions' },
-                  btn(t.saveTag, () => updateManagedTag(tag), 'sc-tag-save', { disabled: tagBusy || !dirty || (!tag.builtin && !safeTagName(edit.name)) }),
-                  !protectedTag && btn(t.deleteTag, () => setConfirmDeleteId(confirming ? null : tag.id), 'sc-tag-delete' + (confirming ? ' sc-tag-delete-on' : ''), { disabled: tagBusy, 'aria-expanded': confirming })),
-                confirming && h('div', { className: 'sc-delete-confirm', role: 'alertdialog', 'aria-label': t.deleteTagTitle.replace('{name}', tag.name) },
-                  h('p', { className: 'sc-delete-title' }, t.deleteTagTitle.replace('{name}', tag.name)),
-                  h('p', { className: 'sc-delete-warning' }, t.deleteTagWarning.replace('{count}', String(usage))),
-                  h('div', { className: 'sc-delete-actions' },
-                    btn(t.cancel, () => setConfirmDeleteId(null), 'sc-text-button', { disabled: tagBusy }),
-                    btn(t.confirmDelete, () => deleteManagedTag(tag), 'sc-delete-button', { disabled: tagBusy }))));
-            }))))));
+              h('div', { className: 'sc-manager-list sc-tagcard-list' }, currentTags.map(tag => {
+                const edit = tagCardEdits[tag.id] || { name: tag.name, color: tag.color };
+                const protectedTag = isProtectedTag(tag);
+                const usage = Number.isSafeInteger(tag.usageCount) ? tag.usageCount : 0;
+                const open = tagCardOpen[tag.id] === true;
+                const busy = tagCardBusy.id === tag.id;
+                const busySave = busy && tagCardBusy.kind === 'save';
+                const busyDelete = busy && tagCardBusy.kind === 'delete';
+                const confirming = tagCardDeleteId === tag.id && !protectedTag;
+                const discarding = tagCardDiscardId === tag.id;
+                const dirty = isTagCardDirty(tag, edit);
+                const validName = tag.builtin === true || !!safeTagName(edit.name);
+                const canSave = dirty && validName && !busy;
+                const fb = tagCardFeedback[tag.id];
+                const lockText = tag.builtin === true ? t.builtinLocked : t.presetLocked;
+                return h('div', { className: 'sc-tagcard' + (open ? ' sc-tagcard-open' : '') + (busy ? ' sc-tagcard-busy' : ''), key: tag.id, 'data-tag-card': tag.id, 'aria-busy': busy || undefined },
+                  !open && h('div', { className: 'sc-tagcard-summary-row' },
+                    h('span', { className: 'sc-tagcard-dot sc-tag-' + tag.color, 'aria-hidden': true }),
+                    h('div', { className: 'sc-tagcard-summary-main' },
+                      h('div', { className: 'sc-tagcard-summary-title' }, tag.name),
+                      h('div', { className: 'sc-tagcard-summary-meta' },
+                        h('span', null, t.tagUsage.replace('{count}', String(usage))),
+                        protectedTag && h('span', { className: 'sc-tagcard-meta-lock' }, lockText),
+                        fb && fb.kind === 'notice' && h('span', { className: 'sc-tagcard-status sc-tagcard-status-saved', role: 'status' }, fb.text + ' ✓'))),
+                    btn(tag.builtin === true ? t.editTagColor : t.editTag, () => openTagCard(tag), 'sc-tagcard-edit-btn', { ref: el => { tagCardEditRefs.current[tag.id] = el; }, 'aria-expanded': false, 'aria-controls': 'sc-tag-edit-' + tag.id, 'aria-disabled': tagBusy || undefined })),
+                  open && h('div', { className: 'sc-tagcard-editor', id: 'sc-tag-edit-' + tag.id },
+                    h('div', { className: 'sc-tagcard-field-row' },
+                      h('label', { className: 'sc-tagcard-label', htmlFor: 'sc-tag-name-' + tag.id }, t.tagFieldName),
+                      h('input', {
+                        id: 'sc-tag-name-' + tag.id, ref: el => { tagCardNameRefs.current[tag.id] = el; }, className: 'sc-tagcard-input', type: 'text', maxLength: 12, autoComplete: 'off', spellCheck: false,
+                        value: tag.builtin === true ? tag.name : edit.name, readOnly: tag.builtin === true || busySave, 'aria-readonly': tag.builtin === true || undefined,
+                        'aria-invalid': fb && fb.kind === 'error' ? true : undefined, 'aria-describedby': fb && fb.kind === 'error' ? 'sc-tag-err-' + tag.id : undefined,
+                        onChange: e => { if (tag.builtin !== true && !busySave) editTagCardDraft(tag, { name: e.target.value }); },
+                        onKeyDown: e => { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) { e.preventDefault(); if (canSave) saveTagCard(tag); } },
+                      })),
+                    fb && fb.kind === 'error' && h('p', { id: 'sc-tag-err-' + tag.id, className: 'sc-tagcard-error', role: 'alert' }, fb.text),
+                    h('div', { className: 'sc-tagcard-field-block' },
+                      h('span', { className: 'sc-tagcard-label', id: 'sc-tag-color-label-' + tag.id }, t.tagFieldColor),
+                      h('div', { className: 'sc-tagcard-palette', role: 'radiogroup', 'aria-labelledby': 'sc-tag-color-label-' + tag.id, 'aria-label': t.tagColor + ' · ' + tag.name },
+                        TAG_COLORS.map((color, index) => {
+                          const on = edit.color === color;
+                          return h('button', {
+                            key: color, ref: el => { tagCardSwatchRefs.current[tag.id + ':' + color] = el; }, type: 'button', role: 'radio', 'aria-checked': on, 'aria-label': colorLabels[language][color], title: colorLabels[language][color],
+                            tabIndex: on ? 0 : -1, disabled: busySave || undefined, 'aria-disabled': busySave || undefined,
+                            className: 'sc-tagcard-swatch sc-tag-' + color + (on ? ' sc-tagcard-swatch-on' : ''),
+                            onClick: () => { if (!busySave) editTagCardDraft(tag, { color }); },
+                            onKeyDown: e => {
+                              let next = null;
+                              if (e.key in tagCardColorStepKeys) next = (index + tagCardColorStepKeys[e.key] + TAG_COLORS.length) % TAG_COLORS.length;
+                              else if (e.key === 'Home') next = 0;
+                              else if (e.key === 'End') next = TAG_COLORS.length - 1;
+                              if (next === null) return;
+                              e.preventDefault(); if (busySave) return;
+                              const nextColor = TAG_COLORS[next];
+                              editTagCardDraft(tag, { color: nextColor });
+                              setTimeout(() => tagCardSwatchRefs.current[tag.id + ':' + nextColor]?.focus(), 0);
+                            },
+                          });
+                        }))),
+                    h('div', { className: 'sc-tagcard-summary-meta sc-tagcard-editor-meta' },
+                      h('span', null, t.tagUsage.replace('{count}', String(usage))),
+                      protectedTag && h('span', { className: 'sc-tagcard-meta-lock' }, lockText),
+                      dirty && h('span', { className: 'sc-tagcard-status sc-tagcard-status-dirty', role: 'status' }, t.tagUnsavedShort)),
+                    confirming ? h('div', { ref: el => { tagCardConfirmBoxRefs.current[tag.id] = el; }, className: 'sc-tagcard-confirm', role: 'alertdialog', 'aria-label': t.deleteTagTitle.replace('{name}', tag.name), 'aria-describedby': 'sc-tag-confirm-text-' + tag.id },
+                      h('p', { className: 'sc-tagcard-confirm-title' }, t.deleteTagTitle.replace('{name}', tag.name)),
+                      h('p', { className: 'sc-tagcard-confirm-text', id: 'sc-tag-confirm-text-' + tag.id }, t.deleteTagWarning.replace('{count}', String(usage))),
+                      h('div', { className: 'sc-tagcard-actions sc-tagcard-confirm-actions' },
+                        btn(t.cancel, () => cancelTagCardDelete(tag.id), 'sc-tagcard-btn sc-tagcard-btn-text', { ref: el => { tagCardCancelDeleteRefs.current[tag.id] = el; }, 'aria-disabled': busyDelete || undefined }),
+                        btn(busyDelete ? t.tagDeleting : t.confirmDelete, () => confirmTagCardDelete(tag), 'sc-tagcard-btn sc-tagcard-btn-danger', { ref: el => { tagCardConfirmDeleteRefs.current[tag.id] = el; }, 'aria-disabled': busyDelete || undefined, 'aria-busy': busyDelete || undefined })))
+                      : discarding ? h('div', { ref: el => { tagCardConfirmBoxRefs.current[tag.id] = el; }, className: 'sc-tagcard-guard', role: 'alertdialog', 'aria-label': t.tagUnsaved },
+                        h('span', { className: 'sc-tagcard-guard-text' }, t.tagUnsaved),
+                        h('div', { className: 'sc-tagcard-guard-actions' },
+                          btn(t.tagKeepEditing, () => keepEditingTagCard(tag), 'sc-tagcard-btn sc-tagcard-btn-text', { ref: el => { tagCardKeepRefs.current[tag.id] = el; } }),
+                          btn(t.tagDiscard, () => discardTagCardChanges(tag), 'sc-tagcard-btn sc-tagcard-btn-danger-text', { ref: el => { tagCardDiscardRefs.current[tag.id] = el; } })))
+                      : h('div', { className: 'sc-tagcard-actions' },
+                        h('div', { className: 'sc-tagcard-actions-main' },
+                          btn(busySave ? t.tagSaving : t.saveTag, () => saveTagCard(tag), 'sc-tagcard-btn sc-tagcard-btn-primary', { ref: el => { tagCardSaveRefs.current[tag.id] = el; }, disabled: !busySave && !canSave, 'aria-disabled': busySave || undefined, 'aria-busy': busySave || undefined }),
+                          btn(t.cancel, () => requestCancelTagCard(tag), 'sc-tagcard-btn sc-tagcard-btn-text', { ref: el => { tagCardCancelDeleteRefs.current[tag.id] = el; }, 'aria-disabled': busySave || undefined, tabIndex: busySave ? -1 : undefined })),
+                        !protectedTag && btn(t.deleteTag, () => startTagCardDelete(tag), 'sc-tagcard-btn sc-tagcard-btn-danger-text', { ref: el => { tagCardDeleteRefs.current[tag.id] = el; }, 'aria-disabled': busySave || undefined, tabIndex: busySave ? -1 : undefined })))
+                );
+              }))))));
     }
     const css = `
 .sc-trigger{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:30px;height:30px;box-sizing:border-box;padding:0 8px;white-space:nowrap;font:inherit;font-size:13px;color:var(--dsw-alias-label-secondary);border:0;border-radius:8px;background:transparent;cursor:pointer}.sc-trigger svg{flex:none}.sc-trigger:hover,.sc-trigger-on{color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
@@ -730,11 +1095,73 @@ window.__ModuleLoader__.load({
 .sc-tag-create{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--dsw-alias-border-l1)}.sc-tag-name-input,.sc-manager-name{box-sizing:border-box;height:30px;padding:0 8px;font:inherit;font-size:12px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:7px;outline:none}.sc-tag-name-input{flex:1 1 150px;min-width:0}.sc-tag-name-input:focus,.sc-manager-name:focus{border-color:var(--dsw-alias-brand-primary)}.sc-tag-name-input::placeholder{color:var(--dsw-alias-label-secondary)}
 .sc-swatches{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.sc-swatch{flex:none;box-sizing:border-box;width:18px;height:18px;padding:0;border:2px solid transparent;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.sc-swatch:hover{transform:scale(1.12)}.sc-swatch-active{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.sc-swatch:disabled,.sc-tag-create-button:disabled,.sc-tag-save:disabled,.sc-tag-delete:disabled,.sc-delete-button:disabled{opacity:.5;cursor:default}.sc-tag-create-button{height:30px;padding:0 12px;border:0;border-radius:7px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);font:inherit;font-size:12px;font-weight:550;cursor:pointer}
 .sc-filter-tag{position:relative;padding-left:24px;color:color-mix(in srgb,var(--tag-c) 75%,var(--dsw-alias-label-primary))}.sc-filter-tag::before{content:'';position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--tag-c)}.sc-filter-tag.sc-selected{border-color:var(--tag-c);color:color-mix(in srgb,var(--tag-c) 70%,var(--dsw-alias-label-primary));background:color-mix(in srgb,var(--tag-c) 14%,transparent)}.sc-manage-tags{flex-shrink:0;border-style:dashed;color:var(--dsw-alias-brand-primary);font-weight:550}.sc-manage-tags:disabled{opacity:.48;cursor:default}
-.sc-tag-manager{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}.sc-manager-head{flex:none;padding:56px 24px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-manager-head h3{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:7px 0 0}.sc-manager-fixed{flex:none;padding:14px 24px 0}.sc-manager-fixed .sc-alert,.sc-manager-fixed .sc-notice{margin:0 0 12px}.sc-manager-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 26px;box-sizing:border-box}.sc-manager-create{flex:none;padding:14px;border:1px solid var(--dsw-alias-brand-primary);border-radius:12px;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 3px 0 0 var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 42%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-alias-bg-base))}.sc-manager-create-head{display:flex;align-items:center;gap:7px}.sc-manager-create-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);font-size:15px;font-weight:600;line-height:1}.sc-manager-create-head strong{font-size:13px;color:var(--dsw-alias-brand-primary)}.sc-manager-create .sc-tag-hint{margin:4px 0 9px}.sc-manager-create .sc-tag-create{margin-top:0;padding-top:0;border-top:0}.sc-manager-list{display:flex;flex-direction:column}
+.sc-tag-manager{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}.sc-manager-head{flex:none;padding:56px 24px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-manager-head h3{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:7px 0 0}.sc-manager-fixed{flex:none;padding:16px 24px 15px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-manager-fixed .sc-alert,.sc-manager-fixed .sc-notice{margin:0 0 12px}.sc-manager-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 26px;box-sizing:border-box}
+.sc-manager-create-head{display:flex;align-items:center;gap:5px}.sc-manager-create-mark{font-size:15px;line-height:1;color:var(--dsw-alias-label-tertiary)}.sc-manager-create-head strong{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--dsw-alias-label-secondary)}.sc-manager-create .sc-tag-hint{margin:4px 0 0;font-size:11px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
+.sc-manager-create-row{display:flex;align-items:center;gap:8px;margin-top:12px}.sc-manager-create-input{flex:1;min-width:0;box-sizing:border-box;height:32px;padding:0 10px;font:inherit;font-size:13px;line-height:20px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1);border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-md,8px);outline:none}.sc-manager-create-input::placeholder{color:var(--dsw-alias-label-secondary)}.sc-manager-create-input:focus{border-color:var(--dsw-alias-state-business-primary)}.sc-manager-create-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}.sc-manager-create-input:disabled{opacity:.4;cursor:default}
+.sc-manager-create-submit{flex:none;height:32px;padding:0 14px;border:0;border-radius:var(--dsw-radius-md,8px);background:var(--dsw-alias-button-ghost-active-fill);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-weight:550;line-height:20px;cursor:pointer}.sc-manager-create-submit:not(:disabled):hover{background:var(--dsw-alias-button-ghost-active-hover)}.sc-manager-create-submit:disabled{opacity:.4;cursor:default}.sc-manager-create-submit:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}
+.sc-manager-colors{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.sc-manager-color{flex:none;box-sizing:border-box;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:var(--tag-c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);cursor:pointer}.sc-manager-color:not(:disabled):hover{transform:scale(1.12)}.sc-manager-color-on{outline:2px solid var(--dsw-alias-label-primary);outline-offset:2px}.sc-manager-color:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}.sc-manager-color:disabled{opacity:.4;cursor:default}
+.sc-manager-list{display:flex;flex-direction:column}
 .sc-manager-tag{padding:12px;margin-bottom:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base)}.sc-manager-top{display:flex;align-items:center;gap:8px}.sc-manager-name{flex:1;min-width:0;font-size:13px}.sc-manager-name:read-only{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}.sc-manager-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.5}.sc-manager-lock{color:var(--dsw-alias-label-secondary)}.sc-manager-actions{display:flex;align-items:center;gap:8px;margin-top:10px}.sc-tag-save{height:28px;padding:0 12px;border:0;border-radius:7px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);font:inherit;font-size:12px;font-weight:550;cursor:pointer}.sc-tag-delete{border:0;background:transparent;color:var(--dsw-alias-state-error-primary);font:inherit;font-size:12px;padding:5px 8px;border-radius:6px;cursor:pointer}.sc-tag-delete:hover,.sc-tag-delete-on{background:var(--dsw-alias-bg-layer-2)}
 .sc-delete-confirm{margin-top:10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,transparent);border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent)}.sc-delete-title{font-size:13px;font-weight:600;margin:0 0 3px}.sc-delete-warning{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary);margin:0 0 8px}.sc-delete-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}.sc-delete-button{padding:5px 10px;border:0;border-radius:6px;background:var(--dsw-alias-state-error-primary);color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.sc-tagcard{--sc-tag-danger:var(--dsw-alias-state-error-primary);box-sizing:border-box;margin-bottom:10px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary)}
+@supports (color:color-mix(in srgb,red 10%,transparent)){.sc-tagcard{--sc-tag-danger:color-mix(in srgb,var(--dsw-alias-state-error-primary) 86%,var(--dsw-alias-label-primary))}}
+.sc-tagcard:last-child{margin-bottom:0}.sc-tagcard-open{border-color:var(--dsw-alias-border-l2)}
+.sc-tagcard-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--tag-c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sc-tagcard-summary-row{display:flex;align-items:center;gap:10px;min-height:68px;box-sizing:border-box;padding:12px 14px}
+.sc-tagcard-summary-main{flex:1;min-width:0}
+.sc-tagcard-summary-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.005em;color:var(--dsw-alias-label-primary)}
+.sc-tagcard-summary-meta{display:flex;flex-wrap:wrap;gap:0 4px;margin-top:3px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
+.sc-tagcard-meta-lock{padding-left:8px;margin-left:2px;border-left:1px solid var(--dsw-alias-border-l3);color:var(--dsw-alias-label-secondary)}
+.sc-tagcard-edit-btn{flex:none;box-sizing:border-box;height:30px;padding:0 12px;border:1px solid var(--dsw-alias-label-tertiary);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:550;line-height:18px;cursor:pointer}
+.sc-tagcard-edit-btn:not([aria-disabled="true"]):hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-label-secondary)}
+.sc-tagcard-edit-btn[aria-disabled="true"]{opacity:.5;cursor:default}
+.sc-tagcard-editor{padding:14px}
+.sc-tagcard-field-row{display:flex;align-items:center;gap:10px}
+.sc-tagcard-label{flex:none;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
+.sc-tagcard-field-row .sc-tagcard-label{width:28px}
+.sc-tagcard-field-block{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
+.sc-tagcard-field-block .sc-tagcard-label{width:28px;padding-top:3px}
+.sc-tagcard-input{flex:1;min-width:0;box-sizing:border-box;height:32px;padding:0 10px;font:inherit;font-size:13px;line-height:20px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-label-tertiary);border-radius:var(--dsw-radius-md,8px);outline:none}
+.sc-tagcard-input::placeholder{color:var(--dsw-alias-label-secondary)}
+.sc-tagcard-input:focus{border-color:var(--dsw-alias-state-business-primary)}
+.sc-tagcard-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}
+.sc-tagcard-input[readonly]{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-label-tertiary);cursor:default}
+.sc-tagcard-input[aria-invalid="true"]{border-color:var(--sc-tag-danger)}
+.sc-tagcard-palette{display:grid;grid-template-columns:repeat(8,24px);gap:10px;width:max-content}
+.sc-tagcard-swatch{position:relative;box-sizing:border-box;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--tag-c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
+.sc-tagcard-swatch:not(:disabled):hover{transform:scale(1.08)}
+.sc-tagcard-swatch-on{box-shadow:0 0 0 2px var(--dsw-alias-bg-base),0 0 0 4px var(--dsw-alias-label-primary),inset 0 0 0 1px rgba(0,0,0,.12)}
+.sc-tagcard-swatch:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:4px;z-index:1}
+.sc-tagcard-swatch:disabled{opacity:.4;cursor:default}
+.sc-tagcard-status{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2)}
+.sc-tagcard-error{margin:8px 0 0 38px;font-size:12px;line-height:18px;color:var(--sc-tag-danger)}
+.sc-tagcard-editor-meta{margin-top:12px}
+.sc-tagcard-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sc-tagcard-actions-main{display:flex;align-items:center;gap:8px}
+.sc-tagcard-confirm-actions{justify-content:flex-end}
+.sc-tagcard-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:30px;padding:0 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:550;line-height:18px;cursor:pointer;white-space:nowrap}
+.sc-tagcard-btn-primary{background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-foreground);border-color:transparent}
+.sc-tagcard-btn-primary:not(:disabled):not([aria-disabled="true"]):hover{background:var(--dsw-alias-button-primary-hover)}
+.sc-tagcard-btn-primary:disabled{opacity:.4;cursor:default}
+.sc-tagcard-btn-primary[aria-disabled="true"],.sc-tagcard-btn-text[aria-disabled="true"],.sc-tagcard-btn-danger-text[aria-disabled="true"],.sc-tagcard-btn-danger[aria-disabled="true"]{opacity:.5;cursor:default}
+.sc-tagcard-btn-text{color:var(--dsw-alias-label-secondary);padding:0 9px}
+.sc-tagcard-btn-text:not(:disabled):not([aria-disabled="true"]):hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
+.sc-tagcard-btn-danger-text{padding:0 9px;color:var(--sc-tag-danger)}
+.sc-tagcard-btn-danger-text:not(:disabled):not([aria-disabled="true"]):hover{background:var(--dsw-alias-interactive-bg-hover-danger)}
+.sc-tagcard-btn-danger{border:1px solid var(--sc-tag-danger);background:transparent;color:var(--sc-tag-danger);font-weight:600}
+.sc-tagcard-btn-danger:not([aria-disabled="true"]):hover{background:var(--dsw-alias-interactive-bg-hover-danger)}
+.sc-tagcard-edit-btn:focus-visible,.sc-tagcard-btn:focus-visible,.sc-tagcard-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}
+.sc-tagcard-confirm .sc-tagcard-btn:focus,.sc-tagcard-guard .sc-tagcard-btn:focus{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}
+.sc-tagcard-confirm{margin-top:12px;padding:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sc-tagcard-confirm-title{margin:0 0 3px;font-size:13px;line-height:20px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.sc-tagcard-confirm-text{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
+.sc-tagcard-guard{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sc-tagcard-guard-text{font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary)}
+.sc-tagcard-guard-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sc-tagcard-confirm .sc-tagcard-confirm-text{margin-top:0}
+@media(max-width:440px){.sc-tagcard-summary-row{padding:12px}.sc-tagcard-editor{padding:12px}.sc-tagcard-confirm,.sc-tagcard-guard{padding:10px}}
 .sc-tag-add:focus-visible,.sc-icon-button:focus-visible,.sc-tag-name-input:focus-visible,.sc-swatch:focus-visible,.sc-tag-create-button:focus-visible,.sc-tag-save:focus-visible,.sc-tag-delete:focus-visible,.sc-delete-button:focus-visible,.sc-manager-name:focus-visible,.sc-manage-tags:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-@media(max-width:440px){.sc-manager-head{padding:56px 16px 12px}.sc-manager-fixed{padding:12px 16px 0}.sc-manager-scroll{padding:10px 16px 18px}.sc-tag-panel{padding:10px}}
+@media(max-width:440px){.sc-manager-head{padding:56px 16px 12px}.sc-manager-fixed{padding:16px 16px 15px}.sc-manager-scroll{padding:10px 16px 18px}.sc-tag-panel{padding:10px}}
 `;
     return { inject: ['slots'], apply(ctx) {
       const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
