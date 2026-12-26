@@ -11,16 +11,6 @@ export function identityFor(skill) {
   return JSON.stringify([skill.provider, skill.source, skill.path ?? skill.resourceBase ?? null, skill.name]);
 }
 
-export function describeSource(skill, override) {
-  if (skill.source === 'bundled') return { kind: 'bundled', location: 'DSH 内置' };
-  const location = {
-    'project-dsh': '项目 .dsh', 'project-agents': '项目 .agents',
-    'user-dsh': '用户 .dsh', 'user-agents': '用户 .agents',
-    runtime: '运行时', custom: '自定义目录'
-  }[skill.source] || skill.source || '未知位置';
-  return { kind: override === 'self' || override === 'third-party' ? override : 'unconfirmed', location };
-}
-
 const unknownProvenance = { kind: 'unconfirmed', evidence: '' };
 const skillNamePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const folderHashPattern = /^[a-f0-9]{40}$/i;

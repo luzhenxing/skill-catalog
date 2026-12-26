@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeCatalog, identityFor, describeSource, usageText, insertSkillToken, classifyProvenance } from '../catalog-core.js';
+import { normalizeCatalog, identityFor, usageText, insertSkillToken, classifyProvenance } from '../catalog-core.js';
 
 const skill = (overrides = {}) => ({ name: 'demo', description: 'Example skill', provider: 'filesystem', source: 'user-dsh', path: 'C:\\Users\\a\\.dsh\\skills\\demo\\SKILL.md', invocation: { userInvocable: true, modelInvocable: true }, ...overrides });
 
@@ -14,13 +14,6 @@ test('identity includes provider, source, location and name', () => {
   assert.notEqual(identityFor(skill()), identityFor(skill({ source: 'project-dsh' })));
   assert.notEqual(identityFor(skill()), identityFor(skill({ path: 'D:\\other\\SKILL.md' })));
   assert.equal(identityFor(skill()), identityFor(skill()));
-});
-
-test('source never infers authorship from a user directory', () => {
-  assert.equal(describeSource(skill()).kind, 'unconfirmed');
-  assert.equal(describeSource(skill({ source: 'bundled' })).kind, 'bundled');
-  assert.equal(describeSource(skill(), 'self').kind, 'self');
-  assert.equal(describeSource(skill(), 'third-party').kind, 'third-party');
 });
 
 test('only a matching installed Skill at the canonical user-agents path is third-party', () => {

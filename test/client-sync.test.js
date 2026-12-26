@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 let factory;
 const code = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8');
-vm.runInNewContext(code, { URL, window: { __ModuleLoader__: { load(module) { factory = module.factory; } } } });
+vm.runInNewContext(code, { URL, URLSearchParams, window: { __ModuleLoader__: { load(module) { factory = module.factory; } } } });
 let api;
 const requireForTest = name => {
   if (name === 'react') return { createElement() {} };
@@ -21,44 +21,75 @@ function deferred() {
 }
 const plain = value => JSON.parse(JSON.stringify(value));
 
-test('source mark is explicit POST for current session, identity and value, with no client Skill data', async () => {
-  assert.equal(typeof api?.requestSetMark, 'function');
-  let request;
-  const body = { skills: [{ name: 'demo', sourceMark: 'self' }], complete: true };
-  const result = await api.requestSetMark('session A&?', '["filesystem","user-agents",null,"demo"]', 'self', undefined, async (...args) => {
-    request = args;
+test('tag actions are explicit POST for current session, action and params, with no client Skill data', async () => {
+  assert.equal(typeof api?.requestTagAction, 'function');
+  const requests = [];
+  const respond = async (...args) => {
+    requests.push(args);
+    return { ok: true, status: 200, text: async () => '{"skills":[],"tags":[]}' };
+  };
+  const body = { skills: [{ name: 'demo', tagIds: ['self', 'mine'] }], tags: [{ id: 'self' }, { id: 'mine' }], complete: true };
+  const result = await api.requestTagAction('session A&?', 'assign', { identity: '["filesystem","user-agents",null,"demo"]', tags: 'self,mine' }, undefined, async (...args) => {
+    requests.push(args);
     return { ok: true, status: 200, text: async () => JSON.stringify(body) };
   });
-  assert.equal(request[0], '/skill-catalog/api/marks?sessionId=session%20A%26%3F&identity=%5B%22filesystem%22%2C%22user-agents%22%2Cnull%2C%22demo%22%5D&mark=self');
-  assert.equal(request[1].method, 'POST');
-  assert.equal(request[1].credentials, 'same-origin');
-  assert.equal(request[1].headers['x-skill-catalog-request'], 'mark');
-  assert.equal(Object.hasOwn(request[1], 'body'), false);
+  assert.equal(requests[0][0], '/skill-catalog/api/tags?sessionId=session+A%26%3F&action=assign&identity=%5B%22filesystem%22%2C%22user-agents%22%2Cnull%2C%22demo%22%5D&tags=self%2Cmine');
+  assert.equal(requests[0][1].method, 'POST');
+  assert.equal(requests[0][1].credentials, 'same-origin');
+  assert.equal(requests[0][1].headers['x-skill-catalog-request'], 'tag');
+  assert.equal(Object.hasOwn(requests[0][1], 'body'), false);
   assert.deepEqual(plain(result), body);
+
+  await api.requestTagAction('one', 'create', { identity: 'id', name: '自建', color: 'green' }, undefined, respond);
+  await api.requestTagAction('one', 'update', { tagId: 'tag-1', name: '新名', color: 'blue' }, undefined, respond);
+  await api.requestTagAction('one', 'delete', { tagId: 'tag-1' }, undefined, respond);
+  assert.equal(requests[1][0], '/skill-catalog/api/tags?sessionId=one&action=create&identity=id&name=%E8%87%AA%E5%BB%BA&color=green');
+  assert.equal(requests[2][0], '/skill-catalog/api/tags?sessionId=one&action=update&tagId=tag-1&name=%E6%96%B0%E5%90%8D&color=blue');
+  assert.equal(requests[3][0], '/skill-catalog/api/tags?sessionId=one&action=delete&tagId=tag-1');
 });
 
-test('non-JSON or empty HTTP responses become readable errors instead of parse exceptions', async () => {
-  const empty = { ok: false, status: 400, text: async () => '' };
-  await assert.rejects(() => api.getJson('one', null, undefined, async () => empty), /请求失败 \(400\)/);
-  const html = { ok: true, status: 200, text: async () => '<html>proxy error</html>' };
-  await assert.rejects(() => api.getJson('one', null, undefined, async () => html), /响应格式错误 \(200\)/);
-  const serverError = { ok: false, status: 403, text: async () => JSON.stringify({ error: 'Forbidden' }) };
-  await assert.rejects(() => api.getJson('one', null, undefined, async () => serverError), /Forbidden/);
-  await assert.rejects(() => api.requestSetMark('one', '["p","s",null,"demo"]', 'self', undefined, async () => ({ ok: false, status: 502, text: async () => '<html>bad gateway</html>' })), /Source mark request failed/);
-  await assert.rejects(() => api.requestSetMark('one', '["p","s",null,"demo"]', 'self', undefined, async () => ({ ok: true, status: 200, text: async () => 'not json' })), /not valid JSON/);
-  const ok = await api.requestSetMark('one', '["p","s",null,"demo"]', '', undefined, async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ skills: [] }) }));
-  assert.deepEqual(plain(ok), { skills: [] });
+test('tag request exposes JSON errors and code, and rejects non-JSON or empty responses', async () => {
+  const rejected = async (response, pattern) => {
+    await assert.rejects(() => api.requestTagAction('one', 'delete', { tagId: 'x' }, undefined, async () => response), pattern);
+  };
+  await assert.rejects(
+    () => api.requestTagAction('one', 'create', { identity: 'id', name: '自建', color: 'green' }, undefined, async () => ({ ok: false, status: 409, text: async () => JSON.stringify({ error: '已有同名标签', code: 'duplicate-name' }) })),
+    error => error.message === '已有同名标签' && error.code === 'duplicate-name',
+  );
+  await rejected({ ok: false, status: 502, text: async () => '<html>bad gateway</html>' }, /Tag request failed/);
+  await rejected({ ok: false, status: 400, text: async () => '' }, /Tag request failed/);
+  await rejected({ ok: true, status: 200, text: async () => 'not json' }, /Tag response was not valid JSON/);
+  await rejected({ ok: true, status: 200, text: async () => '' }, /Tag response was not valid JSON/);
 });
 
-test('category prefers built-in and persisted manual marks, otherwise uses verified provenance', () => {
-  assert.equal(typeof api?.category, 'function');
-  assert.equal(api.category({ source: 'bundled', provenance: { kind: 'unconfirmed' } }), 'bundled');
-  assert.equal(api.category({ source: 'user-agents', provenance: { kind: 'bundled' } }), 'bundled');
-  assert.equal(api.category({ source: 'user-agents', sourceMark: 'self', provenance: { kind: 'third-party' } }), 'self');
-  assert.equal(api.category({ source: 'user-agents', sourceMark: 'third-party', provenance: { kind: 'unconfirmed' } }), 'third-party');
-  assert.equal(api.category({ source: 'user-agents', provenance: { kind: 'third-party' } }), 'third-party');
-  assert.equal(api.category({ source: 'user-agents', sourceMark: 'admin', provenance: { kind: 'unconfirmed' } }), 'unconfirmed');
-  assert.equal(api.category({ source: 'custom' }), 'unconfirmed');
+test('tag names allow 1 to 12 trimmed Unicode characters without control characters', () => {
+  assert.equal(typeof api?.safeTagName, 'function');
+  assert.equal(api.safeTagName('  自建  '), '自建');
+  assert.equal(api.safeTagName('一二三四五六七八九十十一'), '一二三四五六七八九十十一');
+  assert.equal(api.safeTagName('一二三四五六七八九十十一二'), '');
+  assert.equal(api.safeTagName('😀'.repeat(12)), '😀'.repeat(12));
+  assert.equal(api.safeTagName('😀'.repeat(13)), '');
+  assert.equal(api.safeTagName('a\nb'), '');
+  assert.equal(api.safeTagName('   '), '');
+  assert.equal(api.safeTagName(null), '');
+});
+
+test('tag helpers pick catalog tags in catalog order and filter all, untagged and one tag', () => {
+  assert.equal(typeof api?.tagsForSkill, 'function');
+  assert.equal(typeof api?.matchesTagFilter, 'function');
+  assert.deepEqual(Array.from(api.TAG_COLORS), ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'pink', 'slate']);
+  const tags = [{ id: 'self', name: '自建' }, { id: 'builtin', name: '内置' }, { id: 'mine', name: '我的' }];
+  assert.deepEqual([...api.tagsForSkill({ tagIds: ['mine', 'builtin', 'missing'] }, tags)].map(tag => tag.id), ['builtin', 'mine']);
+  assert.deepEqual([...api.tagsForSkill({ tagIds: ['missing'] }, tags)], []);
+  assert.deepEqual([...api.tagsForSkill(null, tags)], []);
+  assert.deepEqual([...api.tagsForSkill({ tagIds: 'mine' }, tags)], []);
+  assert.equal(api.matchesTagFilter({ tagIds: ['mine'] }, 'all', tags), true);
+  assert.equal(api.matchesTagFilter({ tagIds: ['mine'] }, 'untagged', tags), false);
+  assert.equal(api.matchesTagFilter({ tagIds: [] }, 'untagged', tags), true);
+  assert.equal(api.matchesTagFilter({ tagIds: ['ghost'] }, 'untagged', tags), true);
+  assert.equal(api.matchesTagFilter({ tagIds: ['mine'] }, 'mine', tags), true);
+  assert.equal(api.matchesTagFilter({ tagIds: ['mine'] }, 'self', tags), false);
+  assert.equal(api.matchesTagFilter({ tagIds: ['ghost'] }, 'ghost', tags), false);
 });
 
 test('only HTTPS install URLs become clickable and anchors isolate the opened page', () => {
@@ -71,17 +102,31 @@ test('only HTTPS install URLs become clickable and anchors isolate the opened pa
   assert.match(code, /target: '_blank', rel: 'noopener noreferrer'/);
 });
 
-test('source marks are server-backed and the UI never calls GitHub sync or reads localStorage', () => {
-  assert.equal(typeof api?.requestSetMark, 'function');
+test('tags are server-backed, and the UI exposes colored multi-tag editing and management without old source classification', () => {
+  assert.equal(typeof api?.requestTagAction, 'function');
   assert.doesNotMatch(code, /source-sync|sourceSearch|api\/sync|syncSources|createSyncController/);
-  assert.doesNotMatch(code, /localStorage|setMarks|readMarks|saveMark/);
-  assert.match(code, /\/skill-catalog\/api\/marks\?/);
-  assert.match(code, /x-skill-catalog-request': 'mark'/);
-  const render = code.slice(code.indexOf('skills.map(skill => {'));
-  assert.match(render, /skill\.sourceMark/);
+  assert.doesNotMatch(code, /localStorage|setMarks|readMarks|saveMark|requestSetMark/);
+  assert.doesNotMatch(code, /\/skill-catalog\/api\/marks/);
+  assert.doesNotMatch(code, /我创建的|第三方安装|来源未确认/);
+  assert.match(code, /\/skill-catalog\/api\/tags\?/);
+  assert.match(code, /x-skill-catalog-request': 'tag'/);
+  for (const color of api.TAG_COLORS) assert.match(code, new RegExp(`\\.sc-tag-${color}\\{--tag-c:`));
+  assert.match(code, /btn\(t\.manageTags, openTagManager,/);
+  assert.match(code, /matchesTagFilter\(skill, activeFilter, currentTags\)/);
+  assert.match(code, /tagNames?|skillTags\.map\(tag => tag\.name\)/);
+  const render = code.slice(code.indexOf('skills.map(skill => {'), code.indexOf('const css = `'));
+  assert.doesNotMatch(render, /sourceMark|sc-badge|t\.category/);
+  assert.match(render, /tagsForSkill\(skill, currentTags\)/);
+  assert.match(render, /toggleTagEditor\(skill\)/);
+  assert.match(render, /toggleSkillTag\(skill, tag\)/);
+  assert.match(render, /createTag\(skill\)/);
+  assert.match(render, /disabled: tagBusy \|\| !safeTagName\(newTag\.name\)/);
+  assert.match(render, /tag\.builtin/);
   assert.match(render, /skill\.provenance\?\.modified === true/);
   assert.match(render, /installedAt/);
   assert.match(render, /safeInstallUrl\(install\?\.url\)/);
+  assert.match(code, /t\.deleteTagWarning/);
+  assert.match(code, /sendTagMutation\('update'/);
 });
 
 test('summary completion is an explicit same-origin POST for the current session', async () => {

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { classifyProvenance, identityFor, installedRecordFor, normalizeCatalog } from './catalog-core.js';
 import { displaySummary } from './bilingual.js';
-import { defaultMarksFile, readMarks, setMark } from './mark-store.js';
+import { addTag, defaultLegacyMarksFile, defaultTagsFile, deleteTag, readTags, setSkillTags, updateTag } from './tag-store.js';
 import { completeSummaryBatch, summaryProgress } from './summary-completion.js';
 
 const MAX_SKILL_DEPTH = 8;
@@ -152,17 +152,28 @@ async function resolveView(ctx, sessionId) {
   return { cwd: ctx.workingDirectory.get(agent.session), scope: agent };
 }
 
-export async function readCatalog(ctx, sessionId, { marksFile = defaultMarksFile() } = {}) {
+export async function readCatalog(ctx, sessionId, { tagsFile = defaultTagsFile(), marksFile = defaultLegacyMarksFile() } = {}) {
   const snapshot = await ctx.skills.snapshot(await resolveView(ctx, sessionId));
   const home = agentsHome();
-  const lock = await readInstallLock(home);
-  const canonicalHome = await realpath(home).catch(() => null);
-  const marks = await readMarks(marksFile);
+  const [lock, canonicalHome, tagState] = await Promise.all([
+    readInstallLock(home),
+    realpath(home).catch(() => null),
+    readTags(tagsFile, marksFile),
+  ]);
+  const activeTagIds = new Set(tagState.tags.map(tag => tag.id));
+  const tagIdsFor = skill => {
+    const ids = [];
+    for (const id of tagState.assignments[identityFor(skill)] || []) {
+      if (id !== 'builtin' && activeTagIds.has(id) && !ids.includes(id)) ids.push(id);
+    }
+    if (skill.source === 'bundled' && activeTagIds.has('builtin')) ids.push('builtin');
+    return ids;
+  };
   const catalog = normalizeCatalog({ ...snapshot, skills: await Promise.all(snapshot.skills.map(async skill => {
     return {
     ...skill,
     provenance: await provenanceFor(skill, lock, home, canonicalHome),
-    sourceMark: marks[identityFor(skill)] || null,
+    tagIds: tagIdsFor(skill),
     ...(() => {
       const zh = displaySummary(skill, 'zh');
       return zh.translated ? { translations: { zh: {
@@ -172,7 +183,13 @@ export async function readCatalog(ctx, sessionId, { marksFile = defaultMarksFile
       } } } : {};
     })()
   }; })) });
-  return { ...catalog, summary: summaryProgress(catalog) };
+  const usage = Object.fromEntries(tagState.tags.map(tag => [tag.id, 0]));
+  for (const ids of Object.values(tagState.assignments)) {
+    for (const id of ids) if (id !== 'builtin' && Object.hasOwn(usage, id)) usage[id]++;
+  }
+  usage.builtin = catalog.skills.filter(item => item.source === 'bundled').length;
+  const tags = tagState.tags.map(tag => ({ ...tag, usageCount: usage[tag.id] ?? 0 }));
+  return { ...catalog, tags, summary: summaryProgress(catalog) };
 }
 
 export async function readDetail(ctx, sessionId, name) {
@@ -215,7 +232,7 @@ function sendError(res, error) {
   });
 }
 
-export function apply(ctx, { summaryFile, marksFile = defaultMarksFile() } = {}) {
+export function apply(ctx, { summaryFile, tagsFile = defaultTagsFile(), marksFile = defaultLegacyMarksFile() } = {}) {
   const dispose = ctx.webServer.register({
     kind: 'exact', path: '/skill-catalog/api',
     async handler(req, res, peer) {
@@ -227,15 +244,15 @@ export function apply(ctx, { summaryFile, marksFile = defaultMarksFile() } = {})
         const url = new URL(req.url, 'http://localhost');
         const sessionId = url.searchParams.get('sessionId');
         const detail = url.searchParams.get('detail');
-        const data = detail === null ? await readCatalog(ctx, sessionId, { marksFile }) : await readDetail(ctx, sessionId, detail);
+        const data = detail === null ? await readCatalog(ctx, sessionId, { tagsFile, marksFile }) : await readDetail(ctx, sessionId, detail);
         sendJson(res, 200, data);
       } catch (error) {
         sendError(res, error);
       }
     }
   });
-  const disposeMarks = ctx.webServer.register({
-    kind: 'exact', path: '/skill-catalog/api/marks',
+  const disposeTags = ctx.webServer.register({
+    kind: 'exact', path: '/skill-catalog/api/tags',
     async handler(req, res, peer) {
       const admission = admitRequest(ctx, req, peer);
       if ('rejection' in admission) { res.writeHead(admission.rejection); res.end(); return; }
@@ -243,19 +260,34 @@ export function apply(ctx, { summaryFile, marksFile = defaultMarksFile() } = {})
       if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); res.end(); return; }
       // A form POST from another site cannot set a custom header. The connection
       // admission additionally checks browser credentials and Origin/Host fences.
-      if (req.headers['x-skill-catalog-request'] !== 'mark') { res.writeHead(403); res.end(); return; }
+      if (req.headers['x-skill-catalog-request'] !== 'tag') { res.writeHead(403); res.end(); return; }
       try {
         const url = new URL(req.url, 'http://localhost');
-        const identity = url.searchParams.get('identity');
-        const mark = url.searchParams.get('mark') ?? '';
         const sessionId = url.searchParams.get('sessionId');
+        const action = url.searchParams.get('action');
         const options = await resolveView(ctx, sessionId);
-        const snapshot = await ctx.skills.snapshot(options);
-        const skill = snapshot.skills.find(item => identityFor(item) === identity);
-        if (!skill) throw httpError(404, 'Skill not found');
-        if (skill.source === 'bundled') throw httpError(400, 'Built-in skills have a fixed source');
-        await setMark(identity, mark, marksFile);
-        const catalog = await readCatalog(ctx, sessionId, { marksFile });
+        if (action === 'assign' || action === 'create') {
+          const identity = url.searchParams.get('identity');
+          const snapshot = await ctx.skills.snapshot(options);
+          if (!snapshot.skills.some(item => identityFor(item) === identity)) throw httpError(404, 'Skill not found');
+          if (action === 'assign') {
+            const raw = url.searchParams.get('tags') ?? '';
+            await setSkillTags(identity, raw ? raw.split(',') : [], tagsFile, marksFile);
+          } else {
+            await addTag({ name: url.searchParams.get('name'), color: url.searchParams.get('color'), identity }, tagsFile, marksFile);
+          }
+        } else if (action === 'update') {
+          const name = url.searchParams.get('name');
+          await updateTag(url.searchParams.get('tagId'), {
+            ...(name !== null ? { name } : {}),
+            color: url.searchParams.get('color'),
+          }, tagsFile, marksFile);
+        } else if (action === 'delete') {
+          await deleteTag(url.searchParams.get('tagId'), tagsFile, marksFile);
+        } else {
+          throw httpError(400, 'Invalid tag action');
+        }
+        const catalog = await readCatalog(ctx, sessionId, { tagsFile, marksFile });
         sendJson(res, 200, catalog);
       } catch (error) {
         sendError(res, error);
@@ -277,7 +309,7 @@ export function apply(ctx, { summaryFile, marksFile = defaultMarksFile() } = {})
         const url = new URL(req.url, 'http://localhost');
         const data = await completeSummaries(ctx, url.searchParams.get('sessionId'), {
           ...(summaryFile ? { file: summaryFile } : {}),
-          readCatalog: (readCtx, sessionId) => readCatalog(readCtx, sessionId, { marksFile }),
+          readCatalog: (readCtx, sessionId) => readCatalog(readCtx, sessionId, { tagsFile, marksFile }),
           signal: controller.signal,
         });
         if (controller.signal.aborted || res.writableEnded) return;
@@ -289,5 +321,5 @@ export function apply(ctx, { summaryFile, marksFile = defaultMarksFile() } = {})
       }
     }
   });
-  ctx.effect(() => () => { disposeSummaries(); disposeMarks(); dispose(); }, 'skill-catalog routes');
+  ctx.effect(() => () => { disposeSummaries(); disposeTags(); dispose(); }, 'skill-catalog routes');
 }
