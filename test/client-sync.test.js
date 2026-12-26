@@ -186,7 +186,7 @@ test('skill tag panel saves checkbox edits and new tags together only when Save 
   assert.equal(plan.error, 'invalid-name');
 });
 
-test('tag filter bar wraps, sorts by usage, folds after two rows, protects preset tags, and keeps the manager header and new-tag card fixed above a scrollable list', () => {
+test('tag filter bar wraps, pins preset tags first, sorts the rest by usage, folds after two rows, protects preset tags, and keeps the manager header and new-tag card fixed above a scrollable list', () => {
   assert.equal(typeof api?.isProtectedTag, 'function');
   assert.equal(typeof api?.fitFilterTags, 'function');
   assert.equal(api.isProtectedTag({ id: 'self', name: '自建' }), true);
@@ -202,9 +202,30 @@ test('tag filter bar wraps, sorts by usage, folds after two rows, protects prese
     { id: 'c', name: 'C', usageCount: 3 },
     { id: 'd', name: 'D', usageCount: 1 },
   ];
-  assert.deepEqual(api.sortTagsByUsage(tags).map(tag => tag.id), ['b', 'a', 'c', 'd', 'self']);
+  assert.deepEqual(api.sortTagsByUsage(tags).map(tag => tag.id), ['self', 'b', 'a', 'c', 'd']);
   const original = tags.map(tag => tag.id);
   assert.deepEqual(tags.map(tag => tag.id), original);
+  const mixed = [
+    { id: 'matt', name: 'matt', usageCount: 10 },
+    { id: 'builtin', name: '内置', color: 'blue', builtin: true, usageCount: 0 },
+    { id: 'design', name: '设计', usageCount: 5 },
+    { id: 'third-party', name: '第三方', usageCount: 0 },
+    { id: 'self', name: '自己的', usageCount: 0 },
+    { id: 'feishu', name: '飞书', usageCount: 8 },
+  ];
+  assert.deepEqual(api.sortTagsByUsage(mixed).map(tag => tag.id), ['self', 'third-party', 'builtin', 'matt', 'feishu', 'design']);
+  assert.deepEqual(mixed.map(tag => tag.id), ['matt', 'builtin', 'design', 'third-party', 'self', 'feishu']);
+  assert.deepEqual(api.sortTagsByUsage([{ id: 'builtin', name: '内置', builtin: true }, { id: 'x', name: 'X', usageCount: 2 }, { id: 'third-party', name: '第三方', usageCount: 9 }]).map(tag => tag.id), ['third-party', 'builtin', 'x']);
+  assert.deepEqual(api.sortTagsByUsage([]), []);
+  assert.equal(typeof api?.filterTagLabel, 'function');
+  assert.equal(api.filterTagLabel({ id: 'self', name: '自建', usageCount: 0 }), '自建 (0)');
+  assert.equal(api.filterTagLabel({ id: 'third-party', name: '第三方', usageCount: 3 }), '第三方 (3)');
+  assert.equal(api.filterTagLabel({ id: 'matt', name: 'matt', usageCount: 67 }), 'matt (67)');
+  assert.equal(api.filterTagLabel({ id: 'new', name: '未使用' }), '未使用 (0)');
+  for (const bad of [-1, 1.5, '4', NaN, Infinity, null]) {
+    assert.equal(api.filterTagLabel({ id: 'x', name: 'X', usageCount: bad }), 'X (0)', String(bad));
+  }
+  assert.equal(api.filterTagLabel(null), ' (0)');
 
   assert.equal(api.wrappedRowCount([30, 30, 30], 100, 5), 1);
   assert.equal(api.wrappedRowCount([30, 30, 30], 99, 5), 2);
@@ -216,8 +237,13 @@ test('tag filter bar wraps, sorts by usage, folds after two rows, protects prese
   const css = code.slice(code.indexOf('const css = `'), code.indexOf('if (typeof document'));
   assert.doesNotMatch(code, /\.sc-filters\{[^}]*overflow-x:auto/);
   assert.match(css, /\.sc-filters\{[^}]*flex-wrap:wrap/);
+  assert.doesNotMatch(css, /\.sc-filter-tag::before/);
+  assert.doesNotMatch(css, /\.sc-filter-tag\{[^}]*padding-left/);
   assert.match(code, /onChoose\('untagged'\)/);
   assert.match(code, /sortTagsByUsage\(tags\)/);
+  const filterBar = code.slice(code.indexOf('function FilterBar('), code.indexOf('async function getJson('));
+  assert.equal((filterBar.match(/filterTagLabel\(tag\)/g) || []).length, 2);
+  assert.doesNotMatch(filterBar, /filterButton\(tag\.name|key: 'probe-' \+ tag\.id \}, tag\.name/);
   assert.match(code, /fitFilterTags\(\{ leadingWidths:/);
   assert.match(code, /ResizeObserver/);
   assert.match(code, /activeTagHidden/);
@@ -412,4 +438,23 @@ test('UI places summary completion before refresh and exposes stop only while wo
   assert.ok(code.indexOf('btn(summaryLabel') < code.indexOf('btn(t.refresh'));
   assert.match(code, /!currentCatalog \|\| !currentCatalog\.complete/);
   assert.match(code, /setSummaryState\(\{ \.\.\.state, sessionId, revision \}\);/);
+});
+
+test('skill count and its actions stay docked above the scrolling result list', () => {
+  const css = code.slice(code.indexOf('const css = `'), code.indexOf('if (typeof document'));
+  const drawerStart = code.indexOf("className: 'sc-drawer'");
+  const controlsIndex = code.indexOf("className: 'sc-controls'", drawerStart);
+  const countbarIndex = code.indexOf("className: 'sc-countbar'", drawerStart);
+  const resultsIndex = code.indexOf("className: 'sc-results'", drawerStart);
+  assert.ok(drawerStart >= 0 && controlsIndex > drawerStart && countbarIndex > controlsIndex && resultsIndex > countbarIndex);
+  const dock = code.slice(countbarIndex, resultsIndex);
+  assert.match(dock, /className: 'sc-count'/);
+  assert.match(dock, /btn\(summaryLabel, \(\) => summarizeMissing\(\)/);
+  assert.match(dock, /btn\(t\.refresh, \(\) => refreshCatalog\(\)/);
+  const results = code.slice(resultsIndex, code.indexOf('const css = `', resultsIndex));
+  assert.doesNotMatch(results, /className: 'sc-count'/);
+  assert.doesNotMatch(css, /\.sc-count\{[^}]*margin-bottom/);
+  assert.match(css, /\.sc-countbar\{[^}]*flex:none[^}]*border-bottom:1px solid var\(--dsw-alias-border-l1\)/);
+  assert.match(css, /\.sc-results\{[^}]*overflow-y:auto/);
+  assert.match(css, /\.sc-countbar\{padding:10px 16px\}/);
 });
