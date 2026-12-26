@@ -1,0 +1,14 @@
+[
+  {
+    "name": "test-driven-development",
+    "source": "Use when implementing any feature or bugfix, before writing implementation code",
+    "brief": "先写测试再实现功能",
+    "zh": "在编写实现代码前先写自动化测试，再小步实现功能或修复缺陷，让每步改动都有测试保护。"
+  },
+  {
+    "name": "lark-whiteboard",
+    "source": "飞书画板：查询和编辑飞书云文档中的画板。当用户需要查看、导出原始节点结构或更新画板内容时使用。",
+    "brief": "查询和编辑飞书云文档里的画板",
+    "zh": "用于查询和编辑飞书云文档中的画板，支持查看、导出原始节点结构以及更新画板内容。"
+  }
+]

@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { lstat, open, readFile, rename, rm } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import {
-  CURATED_SUMMARIES_PATH,
+  SUMMARIES_PATH,
   comparableSource,
-  curatedEntryFor,
   isChineseSummary,
-  refreshCuratedSummaries,
+  localSummaryFor,
+  refreshSummaries,
 } from './bilingual.js';
 
 export const SUMMARY_BATCH_SIZE = 5;
@@ -15,8 +15,8 @@ export const SUMMARY_ZH_MAX_CHARS = 700;
 export const SUMMARY_BODY_MAX_CHARS = 12000;
 const SUMMARY_MAX_TOKENS = 3000;
 const SUMMARY_TIMEOUT_MS = 90_000;
-const MAX_CURATED_FILE_BYTES = 1024 * 1024;
-const MAX_CURATED_ENTRIES = 500;
+const MAX_SUMMARIES_FILE_BYTES = 1024 * 1024;
+const MAX_SUMMARIES_ENTRIES = 500;
 
 function completionError(message, code, status = 409) {
   const error = new Error(message);
@@ -48,11 +48,11 @@ export function summaryGaps(catalog) {
   const pending = [];
   const ambiguous = [];
   for (const [name, group] of groups) {
-    // The curated JSON is keyed by name. If two visible Skills share a name
+    // The local summaries JSON is keyed by name. If two visible Skills share a name
     // with different source text, writing either one would mislabel the other.
     if (group.sources.size > 1) { ambiguous.push(name); continue; }
     const candidate = group.skills[0];
-    if (!curatedEntryFor(candidate)) pending.push(candidate);
+    if (!localSummaryFor(candidate)) pending.push(candidate);
   }
   return { pending, ambiguous };
 }
@@ -200,7 +200,7 @@ export async function summarizeSkill({ llm, selection, skill, detail, signal }) 
   return parseSummaryResponse(output);
 }
 
-function normalizeCuratedAddition(entry) {
+function normalizeSummaryAddition(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)
     || typeof entry.name !== 'string' || !entry.name || entry.name.length > 200
     || typeof entry.source !== 'string'
@@ -217,7 +217,7 @@ function normalizeCuratedAddition(entry) {
   return { name: entry.name, source: entry.source.replace(/\r\n?/g, '\n').trim(), brief, zh };
 }
 
-async function readCuratedForUpdate(file) {
+async function readSummariesForUpdate(file) {
   let info;
   try {
     info = await lstat(file);
@@ -225,17 +225,17 @@ async function readCuratedForUpdate(file) {
     if (error?.code === 'ENOENT') return [];
     throw error;
   }
-  if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_CURATED_FILE_BYTES) {
-    throw new Error('Curated summaries file is not safe to update');
+  if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_SUMMARIES_FILE_BYTES) {
+    throw new Error('Local summaries file is not safe to update');
   }
   let parsed;
   try {
     parsed = JSON.parse(await readFile(file, 'utf8'));
   } catch {
-    throw new Error('Curated summaries file is malformed');
+    throw new Error('Local summaries file is malformed');
   }
-  if (!Array.isArray(parsed) || parsed.length > MAX_CURATED_ENTRIES) {
-    throw new Error('Curated summaries file is malformed');
+  if (!Array.isArray(parsed) || parsed.length > MAX_SUMMARIES_ENTRIES) {
+    throw new Error('Local summaries file is malformed');
   }
   const seen = new Set();
   for (const entry of parsed) {
@@ -243,7 +243,7 @@ async function readCuratedForUpdate(file) {
       || typeof entry.name !== 'string' || !entry.name || seen.has(entry.name)
       || typeof entry.source !== 'string' || typeof entry.brief !== 'string' || !entry.brief.trim()
       || typeof entry.zh !== 'string' || !entry.zh.trim()) {
-      throw new Error('Curated summaries file is malformed');
+      throw new Error('Local summaries file is malformed');
     }
     seen.add(entry.name);
   }
@@ -252,17 +252,17 @@ async function readCuratedForUpdate(file) {
 
 let writeQueue = Promise.resolve();
 
-export function saveCuratedSummaries(file, additions) {
-  if (typeof file !== 'string' || !file) return Promise.reject(new Error('Invalid curated summaries path'));
+export function saveLocalSummaries(file, additions) {
+  if (typeof file !== 'string' || !file) return Promise.reject(new Error('Invalid local summaries path'));
   const list = Array.isArray(additions) ? additions : [];
   const run = writeQueue.then(async () => {
-    const existing = await readCuratedForUpdate(file);
+    const existing = await readSummariesForUpdate(file);
     const next = existing.slice();
     for (const raw of list) {
-      const entry = normalizeCuratedAddition(raw);
+      const entry = normalizeSummaryAddition(raw);
       const index = next.findIndex(item => item.name === entry.name);
       if (index < 0) {
-        if (next.length >= MAX_CURATED_ENTRIES) throw new Error('Too many curated summaries');
+        if (next.length >= MAX_SUMMARIES_ENTRIES) throw new Error('Too many local summaries');
         next.push(entry);
       } else {
         const previous = next[index];
@@ -278,9 +278,11 @@ export function saveCuratedSummaries(file, additions) {
       throw error;
     });
     if (target && (!target.isFile() || target.isSymbolicLink())) {
-      throw new Error('Curated summaries file is not safe to update');
+      throw new Error('Local summaries file is not safe to update');
     }
-    const temporary = join(dirname(file), `.${basename(file)}.${process.pid}.${randomUUID()}.tmp`);
+    const directory = dirname(file);
+    await mkdir(directory, { recursive: true });
+    const temporary = join(directory, `.${basename(file)}.${process.pid}.${randomUUID()}.tmp`);
     let handle;
     try {
       handle = await open(temporary, 'wx', 0o600);
@@ -294,7 +296,7 @@ export function saveCuratedSummaries(file, additions) {
       await rm(temporary, { force: true }).catch(() => {});
       throw error;
     }
-    refreshCuratedSummaries(file);
+    refreshSummaries(file);
     return next;
   });
   writeQueue = run.catch(() => {});
@@ -305,8 +307,8 @@ export async function completeSummaryBatch(ctx, sessionId, options = {}) {
   if (typeof options.readCatalog !== 'function' || typeof options.resolveView !== 'function') {
     throw new TypeError('Summary completion dependencies are missing');
   }
-  const file = options.file ?? CURATED_SUMMARIES_PATH;
-  refreshCuratedSummaries(file);
+  const file = options.file ?? SUMMARIES_PATH;
+  refreshSummaries(file);
   let catalog = await options.readCatalog(ctx, sessionId);
   const initialProgress = catalog.summary ?? summaryProgress(catalog);
   if (!catalog.complete) {
@@ -352,7 +354,7 @@ export async function completeSummaryBatch(ctx, sessionId, options = {}) {
         ...summary,
       };
       if (options.signal?.aborted) { stoppedReason = 'aborted'; break; }
-      await saveCuratedSummaries(file, [entry]);
+      await saveLocalSummaries(file, [entry]);
       processed++;
     } catch {
       if (options.signal?.aborted) { stoppedReason = 'aborted'; break; }

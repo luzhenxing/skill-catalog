@@ -1,13 +1,20 @@
 // Presentation-only: never mutate a Skill summary or its SKILL.md source.
-// curated-summaries.json pairs each short Chinese brief with its fuller description.
-// Both name and original text must match: a later install with the same name
-// but different meaning must not inherit this translation.
+// Local summaries live in the machine's DSH data directory (never in this repo).
+// Each entry pairs a short Chinese brief with its fuller description, and both
+// name and original text must match: a later install with the same name but
+// different meaning must not inherit this description.
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
-export const CURATED_SUMMARIES_PATH = fileURLToPath(new URL('./curated-summaries.json', import.meta.url));
-let curatedZh = new Map();
-let activePath = CURATED_SUMMARIES_PATH;
+export function defaultSummariesFile(env = process.env) {
+  const configured = env.DSH_HOME?.trim();
+  return join(configured || join(homedir(), '.dsh'), 'storages', 'skill-catalog', 'summaries.json');
+}
+
+export const SUMMARIES_PATH = defaultSummariesFile();
+let localSummaries = new Map();
+let activePath = SUMMARIES_PATH;
 
 function nonEmpty(value) {
   return typeof value === 'string' && !!value.trim();
@@ -26,8 +33,8 @@ export function isChineseSummary(value) {
   return chinese >= 5 || (chinese >= 2 && chinese >= latin);
 }
 
-export function validateCuratedEntries(value) {
-  if (!Array.isArray(value)) throw new TypeError('Curated summaries must be an array');
+export function validateSummaryEntries(value) {
+  if (!Array.isArray(value)) throw new TypeError('Local summaries must be an array');
   const entries = new Map();
   for (const entry of value) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)
@@ -36,7 +43,7 @@ export function validateCuratedEntries(value) {
       || typeof entry.brief !== 'string' || !entry.brief.trim()
       || typeof entry.zh !== 'string' || !entry.zh.trim()
       || !isChineseSummary(entry.brief) || !isChineseSummary(entry.zh)) {
-      throw new TypeError('Invalid curated summary entry');
+      throw new TypeError('Invalid local summary entry');
     }
     entries.set(entry.name, entry);
   }
@@ -44,16 +51,26 @@ export function validateCuratedEntries(value) {
 }
 
 // Reloading is synchronous and atomic at the map level: a complete JSON read
-// replaces the previous lookup only after validation succeeds.
-export function refreshCuratedSummaries(path = activePath) {
-  const entries = JSON.parse(readFileSync(path, 'utf8'));
-  curatedZh = validateCuratedEntries(entries);
+// replaces the previous lookup only after validation succeeds. A missing file
+// (fresh clone or first run) is an empty set of local summaries.
+export function refreshSummaries(path = activePath) {
+  let text;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+    localSummaries = new Map();
+    activePath = path;
+    return [];
+  }
+  const entries = JSON.parse(text);
+  localSummaries = validateSummaryEntries(entries);
   activePath = path;
-  return [...curatedZh.values()];
+  return [...localSummaries.values()];
 }
 
-export function curatedEntryFor(skill) {
-  const candidate = curatedZh.get(skill.name);
+export function localSummaryFor(skill) {
+  const candidate = localSummaries.get(skill.name);
   return candidate && comparableSource(candidate.source) === comparableSource(skill.description)
     ? candidate
     : undefined;
@@ -68,19 +85,19 @@ export function displaySummary(skill, language = 'zh') {
   }
 
   const zh = skill.translations?.zh;
-  const curated = curatedEntryFor(skill);
+  const local = localSummaryFor(skill);
   const hasDescription = nonEmpty(zh?.description);
   const hasWhenToUse = nonEmpty(zh?.whenToUse);
   const hasBrief = nonEmpty(zh?.brief);
-  const description = hasDescription ? zh.description : curated?.zh ?? original.description;
-  const brief = hasBrief ? zh.brief : curated?.brief ?? description;
+  const description = hasDescription ? zh.description : local?.zh ?? original.description;
+  const brief = hasBrief ? zh.brief : local?.brief ?? description;
   const whenToUse = hasWhenToUse ? zh.whenToUse : original.whenToUse;
   const translated = description !== original.description || whenToUse !== original.whenToUse || brief !== original.description;
   const fields = [
-    [description, hasDescription || !!curated],
+    [description, hasDescription || !!local],
     [whenToUse, hasWhenToUse]
   ].filter(([value]) => !!value);
-  if (brief !== description) fields.push([brief, hasBrief || !!curated?.brief]);
+  if (brief !== description) fields.push([brief, hasBrief || !!local?.brief]);
   const localized = fields.filter(([value, explicit]) => explicit || isChineseSummary(value)).length;
   const missing = fields.length - localized;
   return {
@@ -89,4 +106,4 @@ export function displaySummary(skill, language = 'zh') {
   };
 }
 
-refreshCuratedSummaries(CURATED_SUMMARIES_PATH);
+refreshSummaries(SUMMARIES_PATH);

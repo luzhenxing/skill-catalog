@@ -6,3 +6,7 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Personal Skill summaries: stored in the DSH data directory, never committed
+/curated-summaries.json
+/summaries.json

@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { displaySummary } from '../bilingual.js';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  defaultSummariesFile,
+  displaySummary,
+  refreshSummaries,
+  validateSummaryEntries,
+} from '../bilingual.js';
 
 const skill = (overrides = {}) => ({
   name: 'example-skill',
@@ -9,8 +17,11 @@ const skill = (overrides = {}) => ({
   whenToUse: 'Use when the user asks.',
   ...overrides
 });
-const curated = JSON.parse(readFileSync(new URL('../curated-summaries.json', import.meta.url), 'utf8'));
-const tdd = curated.find(entry => entry.name === 'test-driven-development');
+// Tests use a small committed fixture, never the machine's local summaries.
+const fixture = fileURLToPath(new URL('./fixtures/summaries.json', import.meta.url));
+const localSummaries = JSON.parse(readFileSync(fixture, 'utf8'));
+refreshSummaries(fixture);
+const tdd = localSummaries.find(entry => entry.name === 'test-driven-development');
 
 test('Chinese is the default display language when explicit Chinese metadata exists', () => {
   const input = skill({ translations: { zh: { description: '中文说明。', whenToUse: '适用场景。' } } });
@@ -99,7 +110,7 @@ test('explicitly localized fields are accepted even when technical English terms
   });
 });
 
-test('a curated Chinese brief and detailed description match both skill name and exact source', () => {
+test('a local Chinese brief and detailed description match both skill name and exact source', () => {
   const known = skill({ name: 'test-driven-development', description: tdd.source, whenToUse: undefined });
   const result = displaySummary(known);
   assert.equal(result.brief, tdd.brief);
@@ -111,7 +122,7 @@ test('a curated Chinese brief and detailed description match both skill name and
   assert.equal(known.description, tdd.source);
 });
 
-test('curated summary rejects same name after its source description changes', () => {
+test('local summary rejects same name after its source description changes', () => {
   const changed = skill({ name: 'test-driven-development', description: 'Now run all tests after writing code.', whenToUse: undefined });
   assert.deepEqual(displaySummary(changed), {
     brief: 'Now run all tests after writing code.', description: 'Now run all tests after writing code.', whenToUse: undefined,
@@ -119,7 +130,7 @@ test('curated summary rejects same name after its source description changes', (
   });
 });
 
-test('curated summary matches the same source when only surrounding whitespace or line endings differ', () => {
+test('local summary matches the same source when only surrounding whitespace or line endings differ', () => {
   const known = skill({
     name: 'test-driven-development',
     description: `\r\n${tdd.source.replace(/\n/g, '\r\n')}\r\n`,
@@ -132,7 +143,7 @@ test('curated summary matches the same source when only surrounding whitespace o
   assert.equal(result.note, '');
 });
 
-test('curated summary never replaces an explicit translation supplied by the Skill provider', () => {
+test('local summary never replaces an explicit translation supplied by the Skill provider', () => {
   const input = skill({
     name: 'test-driven-development',
     description: tdd.source,
@@ -144,7 +155,7 @@ test('curated summary never replaces an explicit translation supplied by the Ski
   });
 });
 
-test('provider brief and when-to-use take precedence over curated presentation', () => {
+test('provider brief and when-to-use take precedence over local summaries', () => {
   const input = skill({
     name: 'test-driven-development',
     description: tdd.source,
@@ -158,22 +169,36 @@ test('provider brief and when-to-use take precedence over curated presentation',
   });
 });
 
-test('curated data has unique names, concise Chinese briefs, sourced pairs and clean folded YAML', () => {
-  assert.equal(curated.length, 71);
-  for (const name of ['open-artifacts', 'dsh-market-install-card']) {
-    assert.ok(curated.some(entry => entry.name === name), `${name} should have a curated entry`);
-  }
-  assert.equal(new Set(curated.map(entry => entry.name)).size, curated.length);
-  for (const entry of curated) {
+test('summary fixture has unique names and valid concise Chinese entries', () => {
+  assert.equal(localSummaries.length, 2);
+  const entries = validateSummaryEntries(localSummaries);
+  assert.deepEqual([...entries.keys()], ['test-driven-development', 'lark-whiteboard']);
+  for (const entry of localSummaries) {
     assert.ok(entry.source && entry.source.trim() === entry.source, `${entry.name}: source`);
     assert.ok(entry.brief && entry.brief.trim() === entry.brief, `${entry.name}: brief`);
     assert.ok(entry.zh && entry.zh.trim() === entry.zh, `${entry.name}: zh`);
-    assert.match(entry.brief, /[\p{Script=Han}]/u, `${entry.name}: brief should be Chinese`);
-    assert.match(entry.zh, /[\p{Script=Han}]/u, `${entry.name}: description should be Chinese`);
     assert.ok([...entry.brief].length <= 48, `${entry.name}: brief should stay concise`);
-    assert.doesNotMatch(entry.source, /\nmetadata:|\n\s*requires:/, `${entry.name}: folded metadata leaked`);
   }
-  const whiteboard = curated.find(entry => entry.name === 'lark-whiteboard');
-  assert.match(whiteboard.source, /飞书画板：.*内容。 当用户需要/);
-  assert.doesNotMatch(whiteboard.source, /\n/);
+  assert.throws(() => validateSummaryEntries([...localSummaries, localSummaries[0]]), /Invalid local summary entry/);
+});
+
+test('default summaries path lives in the DSH data directory', () => {
+  assert.equal(
+    defaultSummariesFile({ DSH_HOME: 'D:\\dsh-data' }),
+    join('D:\\dsh-data', 'storages', 'skill-catalog', 'summaries.json'),
+  );
+  assert.equal(
+    defaultSummariesFile({}),
+    join(homedir(), '.dsh', 'storages', 'skill-catalog', 'summaries.json'),
+  );
+});
+
+test('a missing summaries file is treated as no local summaries', () => {
+  const missing = fileURLToPath(new URL('./fixtures/missing-summaries.json', import.meta.url));
+  assert.deepEqual(refreshSummaries(missing), []);
+  const result = displaySummary(skill({ name: 'test-driven-development', description: tdd.source, whenToUse: undefined }));
+  assert.equal(result.translated, false);
+  assert.equal(result.note, '暂无中文翻译');
+  assert.equal(result.description, tdd.source);
+  assert.equal(refreshSummaries(fixture).length, localSummaries.length);
 });

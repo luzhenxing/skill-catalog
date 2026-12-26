@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
-  CURATED_SUMMARIES_PATH,
   displaySummary,
-  refreshCuratedSummaries,
+  refreshSummaries,
 } from '../bilingual.js';
 import { apply, readCatalog } from '../index.js';
 import {
@@ -17,11 +17,15 @@ import {
   buildSummaryPrompt,
   completeSummaryBatch,
   parseSummaryResponse,
-  saveCuratedSummaries,
+  saveLocalSummaries,
   summarizeSkill,
   summaryGaps,
   summaryProgress,
 } from '../summary-completion.js';
+
+// Tests use a small committed fixture, never the machine's local summaries.
+const FIXTURE = fileURLToPath(new URL('./fixtures/summaries.json', import.meta.url));
+refreshSummaries(FIXTURE);
 
 const KEEP = { name: 'keep', source: 'Keep me', brief: '保留现有说明。', zh: '这是一份需要保留的中文详细说明。' };
 const OLD = { name: 'changed', source: 'Old source', brief: '旧的简介说明。', zh: '这是旧版本的中文详细说明。' };
@@ -29,13 +33,13 @@ const FIRST = { brief: '用于自动补全说明的测试。', zh: '这是一段
 
 async function withTempEntries(entries, fn) {
   const root = await mkdtemp(join(tmpdir(), 'skill-catalog-summary-'));
-  const file = join(root, 'curated.json');
+  const file = join(root, 'summaries.json');
   await writeFile(file, JSON.stringify(entries, null, 2) + '\n');
-  refreshCuratedSummaries(file);
+  refreshSummaries(file);
   try {
     return await fn({ root, file });
   } finally {
-    refreshCuratedSummaries(CURATED_SUMMARIES_PATH);
+    refreshSummaries(FIXTURE);
     await rm(root, { recursive: true, force: true });
   }
 }
@@ -179,7 +183,7 @@ test('summary gaps match exact sources, deduplicate names, and isolate conflicts
     assert.deepEqual(gaps.ambiguous, ['conflict']);
     assert.deepEqual(summaryProgress(catalog), { pending: 4, ambiguous: 1 });
   });
-  assert.equal(refreshCuratedSummaries(CURATED_SUMMARIES_PATH).length, 71);
+  assert.equal(refreshSummaries(FIXTURE).length, 2);
 });
 
 test('completion writes only missing summaries, updates changed sources, and keeps prior entries', async () => {
@@ -282,19 +286,33 @@ test('completion refuses to call a model without selection and respects cancella
   });
 });
 
-test('curated writes are atomic, reject damaged files, and serialize concurrent additions', async () => {
+test('local summary writes are atomic, reject damaged files, and serialize concurrent additions', async () => {
   await withTempEntries([KEEP], async ({ root, file }) => {
     const a = { name: 'alpha', source: 'Alpha', brief: '用于甲功能的简短说明。', zh: '这是一段用于甲功能的详细中文说明。' };
     const b = { name: 'beta', source: 'Beta', brief: '用于乙功能的简短说明。', zh: '这是一段用于乙功能的详细中文说明。' };
-    await Promise.all([saveCuratedSummaries(file, [a]), saveCuratedSummaries(file, [b])]);
+    await Promise.all([saveLocalSummaries(file, [a]), saveLocalSummaries(file, [b])]);
     const stored = JSON.parse(await readFile(file, 'utf8'));
     assert.deepEqual(stored.map(entry => entry.name), ['keep', 'alpha', 'beta']);
 
     await writeFile(file, '{ damaged');
-    await assert.rejects(saveCuratedSummaries(file, [a]), /malformed/i);
+    await assert.rejects(saveLocalSummaries(file, [a]), /malformed/i);
     assert.equal(await readFile(file, 'utf8'), '{ damaged');
-    assert.deepEqual((await readdir(root)).filter(name => name !== 'curated.json'), []);
+    assert.deepEqual((await readdir(root)).filter(name => name !== 'summaries.json'), []);
   });
+});
+
+test('local summary writes create the DSH data directory on first use', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'skill-catalog-summary-'));
+  const file = join(root, 'storages', 'skill-catalog', 'summaries.json');
+  const entry = { name: 'alpha', source: 'Alpha', brief: '用于甲功能的简短说明。', zh: '这是一段用于甲功能的详细中文说明。' };
+  try {
+    await saveLocalSummaries(file, [entry]);
+    const stored = JSON.parse(await readFile(file, 'utf8'));
+    assert.deepEqual(stored.map(item => item.name), ['alpha']);
+  } finally {
+    refreshSummaries(FIXTURE);
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('summary endpoint validates owner, method, request header, and session before calling a model', async () => {

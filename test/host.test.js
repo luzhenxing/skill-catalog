@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readCatalog, readDetail, apply, hashSkillDirectory, hashSkillWellKnown } from '../index.js';
+import { refreshSummaries } from '../bilingual.js';
+
+// Tests use a small committed fixture, never the machine's local summaries.
+refreshSummaries(fileURLToPath(new URL('./fixtures/summaries.json', import.meta.url)));
+
 const skill = { name: 'demo', description: 'A demo', invocation: { userInvocable: true }, source: 'user-dsh', provider: 'filesystem' };
 function services() {
   const calls = [];
@@ -25,7 +31,7 @@ test('catalog selects resolved session scope and cwd', async () => {
   assert.equal(calls[0].cwd, 'C:\\project');
   assert.equal(calls[0].scope, ctx.sessionController.testAgent);
 });
-test('catalog adds only curated matching Chinese summary without changing English original', async () => {
+test('catalog adds only a locally matching Chinese summary without changing English original', async () => {
   const { ctx } = services();
   ctx.skills.snapshot = async () => ({ complete: true, skills: [
     { ...skill, name: 'test-driven-development', description: 'Use when implementing any feature or bugfix, before writing implementation code' },
