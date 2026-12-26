@@ -132,7 +132,7 @@ test('tags are server-backed, and the UI exposes colored multi-tag editing and m
   assert.match(code, /sendTagMutation\('update'/);
 });
 
-test('tag filter bar wraps, sorts by usage, folds after two rows, protects preset tags, and keeps the manager title fixed over a scrollable body', () => {
+test('tag filter bar wraps, sorts by usage, folds after two rows, protects preset tags, and keeps the manager header and new-tag card fixed above a scrollable list', () => {
   assert.equal(typeof api?.isProtectedTag, 'function');
   assert.equal(typeof api?.fitFilterTags, 'function');
   assert.equal(api.isProtectedTag({ id: 'self', name: '自建' }), true);
@@ -178,17 +178,24 @@ test('tag filter bar wraps, sorts by usage, folds after two rows, protects prese
 
   const managerMarkup = code.slice(code.indexOf("tagManager && currentCatalog && h('section'"), code.indexOf('const css = `'));
   const headAt = managerMarkup.indexOf("className: 'sc-manager-head'");
-  const scrollAt = managerMarkup.indexOf("className: 'sc-manager-scroll'");
+  const fixedAt = managerMarkup.indexOf("className: 'sc-manager-fixed'");
   const createAt = managerMarkup.indexOf("className: 'sc-manager-create'");
+  const scrollAt = managerMarkup.indexOf("className: 'sc-manager-scroll'");
   const listAt = managerMarkup.indexOf("className: 'sc-manager-list'");
-  assert.ok(headAt >= 0 && scrollAt > headAt && createAt > scrollAt && listAt > createAt);
-  assert.doesNotMatch(managerMarkup.slice(headAt, scrollAt), /sc-manager-(scroll|create|list)/);
-  assert.match(managerMarkup.slice(scrollAt, createAt), /tagFeedback/);
+  assert.ok(headAt >= 0 && fixedAt > headAt && createAt > fixedAt && scrollAt > createAt && listAt > scrollAt);
+  assert.doesNotMatch(managerMarkup.slice(headAt, fixedAt), /sc-manager-(fixed|scroll|create|list)/);
+  assert.match(managerMarkup.slice(fixedAt, createAt), /tagFeedback/);
+  assert.doesNotMatch(managerMarkup.slice(fixedAt, scrollAt), /sc-manager-(scroll|list)/);
+  assert.match(managerMarkup, /h\('span', \{ className: 'sc-manager-create-mark', 'aria-hidden': 'true' \}, '\+'\)/);
   assert.match(css, /\.sc-tag-manager\{[^}]*overflow:hidden/);
   assert.doesNotMatch(css, /\.sc-tag-manager\{[^}]*overflow-y:auto/);
   assert.match(css, /\.sc-manager-head\{[^}]*padding:56px 24px 14px/);
-  assert.match(css, /\.sc-manager-scroll\{[^}]*flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain/);
-  assert.match(css, /@media\(max-width:440px\)\{\.sc-manager-head\{padding:56px 16px 12px\}\.sc-manager-scroll\{padding:12px 16px 18px\}/);
+  assert.match(css, /\.sc-manager-fixed\{[^}]*flex:none;padding:14px 24px 0/);
+  assert.match(css, /\.sc-manager-create\{[^}]*box-shadow:inset 3px 0 0 var\(--dsw-alias-brand-primary\);border-color:color-mix\(in srgb,var\(--dsw-alias-brand-primary\) 42%,var\(--dsw-alias-border-l1\)\);background:color-mix\(in srgb,var\(--dsw-alias-brand-primary\) 9%,var\(--dsw-alias-bg-base\)/);
+  assert.match(css, /\.sc-manager-create-head\{[^}]*display:flex;align-items:center;gap:7px/);
+  assert.match(css, /\.sc-manager-create-mark\{[^}]*background:var\(--dsw-alias-brand-primary\)/);
+  assert.match(css, /\.sc-manager-scroll\{[^}]*flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 26px/);
+  assert.match(css, /@media\(max-width:440px\)\{\.sc-manager-head\{padding:56px 16px 12px\}\.sc-manager-fixed\{padding:12px 16px 0\}\.sc-manager-scroll\{padding:10px 16px 18px\}/);
 });
 
 test('summary completion is an explicit same-origin POST for the current session', async () => {
