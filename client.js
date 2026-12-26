@@ -153,7 +153,7 @@ window.__ModuleLoader__.load({
         installedFrom: '安装来源：', installedAt: '安装时间：', modifiedAfterInstall: '安装后已修改',
         completeSummaries: '补完说明', stopSummarizing: '停止', summarizing: '正在调用大模型补全说明…', summaryProgress: '已补全 {completed} 项，正在继续处理剩余 {remaining} 项…', summaryDone: '已补全 {completed} 项说明。', summaryUpToDate: '所有 Skill 都已有说明。', summaryCancelled: '已停止补全，本次完成 {completed} 项，剩余 {remaining} 项。', summaryStopped: '本次补全 {completed} 项，剩余 {remaining} 项未完成，可稍后重试。', summaryFailed: '“{name}”生成失败；本次已补全 {completed} 项，剩余 {remaining} 项，可稍后重试。', summaryError: '补全说明失败，请稍后重试。', summaryNoModel: '当前会话没有可用模型，无法补全说明。', summaryConflicts: '另有 {count} 个同名但原文不同的 Skill；说明 JSON 按名称保存，因此未自动补全。',
         addTag: '＋ 标签', tagPanelFor: '为 {name} 选择标签', tagPanelHint: '勾选即保存，可多选；新建的标签会自动贴给当前 Skill。', tagsSaved: '标签已保存', tagCreated: '标签已创建', tagUpdated: '标签已更新', tagDeleted: '标签已删除', tagSaveError: '标签保存失败，请重试。', tagNameInvalid: '标签名称需为 1–12 个字。', tagDuplicate: '已有同名标签。',
-        newTagName: '新标签名称', createTag: '新建并贴上', tagColor: '标签颜色', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
+        newTagName: '新标签名称', createTag: '新建并贴上', tagColor: '标签颜色', managerNewTag: '新建标签', managerNewTagHint: '新标签只加入标签库，不会自动贴给任何 Skill；可在卡片上按需添加。', createGlobalTag: '新建标签', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
       },
       en: {
         title: 'Skills', subtitle: 'Available in this session · organize your skills with tags', close: 'Close skill list',
@@ -169,7 +169,7 @@ window.__ModuleLoader__.load({
         installedFrom: 'Installed from: ', installedAt: 'Installed: ', modifiedAfterInstall: 'Modified after install',
         completeSummaries: 'Complete descriptions', stopSummarizing: 'Stop', summarizing: 'Asking the model for descriptions…', summaryProgress: 'Completed {completed}; continuing with {remaining} remaining…', summaryDone: 'Completed {completed} descriptions.', summaryUpToDate: 'Every skill already has a description.', summaryCancelled: 'Stopped after completing {completed}; {remaining} remain.', summaryStopped: 'Completed {completed}; {remaining} remain. Try again later.', summaryFailed: '“{name}” failed; completed {completed} and {remaining} remain. Try again later.', summaryError: 'Could not complete descriptions. Try again later.', summaryNoModel: 'No model is available for this session.', summaryConflicts: '{count} same-name skill(s) have different source text and were not auto-filled because the JSON is keyed by name.',
         addTag: '＋ Tag', tagPanelFor: 'Choose tags for {name}', tagPanelHint: 'Selections save immediately. New tags are applied to this skill.', tagsSaved: 'Tags saved', tagCreated: 'Tag created', tagUpdated: 'Tag updated', tagDeleted: 'Tag deleted', tagSaveError: 'Could not save tags. Try again.', tagNameInvalid: 'Tag names must be 1–12 characters.', tagDuplicate: 'A tag with this name already exists.',
-        newTagName: 'New tag name', createTag: 'Create and apply', tagColor: 'Tag color', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
+        newTagName: 'New tag name', createTag: 'Create and apply', tagColor: 'Tag color', managerNewTag: 'New tag', managerNewTagHint: 'New tags are added to the library only. Apply them from a skill card when needed.', createGlobalTag: 'Create tag', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
       },
     };
     const safeTagName = value => {
@@ -263,6 +263,7 @@ window.__ModuleLoader__.load({
       const [tagEditor, setTagEditor] = React.useState(null);
       const [tagManager, setTagManager] = React.useState(false);
       const [newTag, setNewTag] = React.useState({ name: '', color: TAG_COLORS[0] });
+      const [managerNewTag, setManagerNewTag] = React.useState({ name: '', color: TAG_COLORS[0] });
       const [managerEdits, setManagerEdits] = React.useState({});
       const [confirmDeleteId, setConfirmDeleteId] = React.useState(null);
       const [tagFeedback, setTagFeedback] = React.useState(null);
@@ -283,7 +284,7 @@ window.__ModuleLoader__.load({
         const sessionId = activeSession.sessionId;
         const controller = new AbortController();
         tagInFlight.current = false; setTagBusy(false); setTagEditor(null); setTagManager(false);
-        setNewTag({ name: '', color: TAG_COLORS[0] }); setManagerEdits({}); setConfirmDeleteId(null);
+        setNewTag({ name: '', color: TAG_COLORS[0] }); setManagerNewTag({ name: '', color: TAG_COLORS[0] }); setManagerEdits({}); setConfirmDeleteId(null);
         setTagFeedback(null);
         summaryController.current.cancel(); summaryAbort.current?.abort(); summaryAbort.current = null; setSummaryState(null);
         requestController.current = controller;
@@ -367,6 +368,7 @@ window.__ModuleLoader__.load({
       }
       function openTagManager() {
         setManagerEdits(Object.fromEntries(currentTags.map(tag => [tag.id, { name: tag.name, color: tag.color }])));
+        setManagerNewTag({ name: '', color: TAG_COLORS[0] });
         setConfirmDeleteId(null);
         setTagEditor(null);
         setTagFeedback(null);
@@ -413,6 +415,18 @@ window.__ModuleLoader__.load({
         if (currentTags.some(tag => tag.name.toLowerCase() === name.toLowerCase())) { setTagFeedback({ kind: 'error', text: t.tagDuplicate }); return; }
         const data = await sendTagMutation('create', { identity: identity(skill), name, color: TAG_COLORS.includes(newTag.color) ? newTag.color : TAG_COLORS[0] }, t.tagCreated, t.tagDuplicate);
         if (data) setNewTag({ name: '', color: TAG_COLORS[0] });
+      }
+      async function createManagedTag() {
+        const name = safeTagName(managerNewTag.name);
+        if (!name) { setTagFeedback({ kind: 'error', text: t.tagNameInvalid }); return; }
+        if (tagBusy || tagInFlight.current) return;
+        if (currentTags.some(tag => tag.name.toLowerCase() === name.toLowerCase())) { setTagFeedback({ kind: 'error', text: t.tagDuplicate }); return; }
+        const data = await sendTagMutation('create', { name, color: TAG_COLORS.includes(managerNewTag.color) ? managerNewTag.color : TAG_COLORS[0] }, t.tagCreated, t.tagDuplicate);
+        if (data) {
+          const fresh = data.tags.find(item => item.name.toLowerCase() === name.toLowerCase());
+          if (fresh) setManagerEdits(prev => ({ ...prev, [fresh.id]: { name: fresh.name, color: fresh.color } }));
+          setManagerNewTag({ name: '', color: TAG_COLORS[0] });
+        }
       }
       async function updateManagedTag(tag) {
         const edit = managerEdits[tag.id];
@@ -590,6 +604,13 @@ window.__ModuleLoader__.load({
           tagManager && currentCatalog && h('section', { className: 'sc-tag-manager', role: 'region', 'aria-label': t.manageTags },
             h('div', { className: 'sc-manager-head' }, h('div', null, h('div', { className: 'sc-eyebrow' }, 'WORKSPACE / TAGS'), h('h3', null, t.manageTags)), btn('×', closeTagManager, 'sc-icon-button', { 'aria-label': t.closeManager })),
             tagFeedback && h('p', { className: tagFeedback.kind === 'error' ? 'sc-alert' : 'sc-notice', role: tagFeedback.kind === 'error' ? 'alert' : 'status' }, tagFeedback.text),
+            h('div', { className: 'sc-manager-create' },
+              h('div', { className: 'sc-manager-create-head' }, h('strong', null, t.managerNewTag)),
+              h('p', { className: 'sc-tag-hint' }, t.managerNewTagHint),
+              h('div', { className: 'sc-tag-create' },
+                h('input', { className: 'sc-tag-name-input', type: 'text', placeholder: t.newTagName, 'aria-label': t.newTagName, maxLength: 12, value: managerNewTag.name, disabled: tagBusy, onChange: e => setManagerNewTag(prev => ({ ...prev, name: e.target.value })), onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); createManagedTag(); } } }),
+                h('div', { className: 'sc-swatches', role: 'radiogroup', 'aria-label': t.tagColor }, TAG_COLORS.map(color => h('button', { key: color, type: 'button', role: 'radio', 'aria-checked': managerNewTag.color === color, 'aria-label': colorLabels[language][color], title: colorLabels[language][color], disabled: tagBusy, className: 'sc-swatch sc-swatch-' + color + (managerNewTag.color === color ? ' sc-swatch-active' : ''), onClick: () => setManagerNewTag(prev => ({ ...prev, color })) }))),
+                btn(t.createGlobalTag, createManagedTag, 'sc-tag-create-button', { disabled: tagBusy || !safeTagName(managerNewTag.name) }))),
             h('div', { className: 'sc-manager-list' }, currentTags.map(tag => {
               const edit = managerEdits[tag.id] || { name: tag.name, color: tag.color };
               const confirming = confirmDeleteId === tag.id;
@@ -632,7 +653,7 @@ window.__ModuleLoader__.load({
 .sc-tag-create{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--dsw-alias-border-l1)}.sc-tag-name-input,.sc-manager-name{box-sizing:border-box;height:30px;padding:0 8px;font:inherit;font-size:12px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:7px;outline:none}.sc-tag-name-input{flex:1 1 150px;min-width:0}.sc-tag-name-input:focus,.sc-manager-name:focus{border-color:var(--dsw-alias-brand-primary)}.sc-tag-name-input::placeholder{color:var(--dsw-alias-label-secondary)}
 .sc-swatches{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.sc-swatch{flex:none;box-sizing:border-box;width:18px;height:18px;padding:0;border:2px solid transparent;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.sc-swatch:hover{transform:scale(1.12)}.sc-swatch-active{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.sc-swatch:disabled,.sc-tag-create-button:disabled,.sc-tag-save:disabled,.sc-tag-delete:disabled,.sc-delete-button:disabled{opacity:.5;cursor:default}.sc-tag-create-button{height:30px;padding:0 12px;border:0;border-radius:7px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);font:inherit;font-size:12px;font-weight:550;cursor:pointer}
 .sc-filter-tag{position:relative;padding-left:24px;color:color-mix(in srgb,var(--tag-c) 75%,var(--dsw-alias-label-primary))}.sc-filter-tag::before{content:'';position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--tag-c)}.sc-filter-tag.sc-selected{border-color:var(--tag-c);color:color-mix(in srgb,var(--tag-c) 70%,var(--dsw-alias-label-primary));background:color-mix(in srgb,var(--tag-c) 14%,transparent)}.sc-manage-tags{flex-shrink:0;border-style:dashed;color:var(--dsw-alias-brand-primary);font-weight:550}.sc-manage-tags:disabled{opacity:.48;cursor:default}
-.sc-tag-manager{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;overflow-y:auto;padding:56px 24px 26px;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1)}.sc-manager-head{flex:none;margin-bottom:12px}.sc-manager-head h3{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:7px 0 0}.sc-tag-manager>.sc-alert,.sc-tag-manager>.sc-notice{flex:none}.sc-manager-list{display:flex;flex-direction:column}
+.sc-tag-manager{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;overflow-y:auto;padding:56px 24px 26px;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1)}.sc-manager-head{flex:none;margin-bottom:12px}.sc-manager-head h3{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:7px 0 0}.sc-tag-manager>.sc-alert,.sc-tag-manager>.sc-notice{flex:none}.sc-manager-create{flex:none;padding:12px;margin-bottom:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base)}.sc-manager-create-head strong{font-size:13px}.sc-manager-create .sc-tag-hint{margin:3px 0 8px}.sc-manager-create .sc-tag-create{margin-top:0;padding-top:0;border-top:0}.sc-manager-list{display:flex;flex-direction:column}
 .sc-manager-tag{padding:12px;margin-bottom:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base)}.sc-manager-top{display:flex;align-items:center;gap:8px}.sc-manager-name{flex:1;min-width:0;font-size:13px}.sc-manager-name:read-only{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}.sc-manager-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.5}.sc-manager-lock{color:var(--dsw-alias-label-secondary)}.sc-manager-actions{display:flex;align-items:center;gap:8px;margin-top:10px}.sc-tag-save{height:28px;padding:0 12px;border:0;border-radius:7px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);font:inherit;font-size:12px;font-weight:550;cursor:pointer}.sc-tag-delete{border:0;background:transparent;color:var(--dsw-alias-state-error-primary);font:inherit;font-size:12px;padding:5px 8px;border-radius:6px;cursor:pointer}.sc-tag-delete:hover,.sc-tag-delete-on{background:var(--dsw-alias-bg-layer-2)}
 .sc-delete-confirm{margin-top:10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,transparent);border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent)}.sc-delete-title{font-size:13px;font-weight:600;margin:0 0 3px}.sc-delete-warning{font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary);margin:0 0 8px}.sc-delete-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}.sc-delete-button{padding:5px 10px;border:0;border-radius:6px;background:var(--dsw-alias-state-error-primary);color:#fff;font:inherit;font-size:12px;cursor:pointer}
 .sc-tag-add:focus-visible,.sc-icon-button:focus-visible,.sc-tag-name-input:focus-visible,.sc-swatch:focus-visible,.sc-tag-create-button:focus-visible,.sc-tag-save:focus-visible,.sc-tag-delete:focus-visible,.sc-delete-button:focus-visible,.sc-manager-name:focus-visible,.sc-manage-tags:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}

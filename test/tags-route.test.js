@@ -119,6 +119,28 @@ test('catalog returns the shared tags, per-skill tag IDs, built-in auto tagging 
   });
 });
 
+test('tag route can create a library-only tag without a skill identity', async () => {
+  await withServices(async ({ route, tagsFile }) => {
+    const created = await send(route, { action: 'create', params: { name: ' 待用 ', color: 'pink' } });
+    assert.equal(created.res.statusCode, 200);
+    const tag = created.body.tags.find(item => item.name === '待用');
+    assert.ok(tag?.id);
+    assert.equal(tag.color, 'pink');
+    assert.equal(tag.usageCount, 0);
+    assert.deepEqual(created.body.skills.map(skill => skill.tagIds), [[], ['builtin']]);
+    const saved = JSON.parse(await readFile(tagsFile, 'utf8'));
+    assert.deepEqual(saved.assignments, {});
+
+    const unknownIdentity = await send(route, { action: 'create', params: { identity: 'unknown', name: '另一个', color: 'pink' } });
+    assert.equal(unknownIdentity.res.statusCode, 404);
+    const missingAssignIdentity = await send(route, { params: { tags: 'self' } });
+    assert.equal(missingAssignIdentity.res.statusCode, 404);
+    const savedAfterRejects = JSON.parse(await readFile(tagsFile, 'utf8'));
+    assert.equal(savedAfterRejects.tags.some(item => item.name === '另一个'), false);
+    assert.deepEqual(savedAfterRejects.assignments, {});
+  });
+});
+
 test('tag route persists create, update, assign and delete across a fresh host instance', async () => {
   let saved;
   await withServices(async ({ root, tagsFile, route, listRoute }) => {

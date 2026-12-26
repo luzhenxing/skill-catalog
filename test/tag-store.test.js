@@ -170,6 +170,21 @@ test('invalid names, duplicate names, bad colors, unknown tags and built-in prot
   });
 });
 
+test('a tag can be created in the library without assigning it to any skill', async () => {
+  await withTemp(async (_root, file, legacy) => {
+    const created = await addTag({ name: ' 待用 ', color: 'cyan' }, file, legacy);
+    const tag = created.tags.find(item => item.name === '待用');
+    assert.ok(tag?.id);
+    assert.equal(tag.color, 'cyan');
+    assert.deepEqual(created.assignments, {});
+    const loaded = await readTags(file, legacy);
+    assert.equal(loaded.tags.some(item => item.id === tag.id), true);
+    assert.deepEqual(loaded.assignments, {});
+    await assert.rejects(() => addTag({ name: '坏', color: 'red', identity: '' }, file, legacy), /identity/i);
+    await assert.rejects(() => addTag({ name: '待用', color: 'pink' }, file, legacy), error => error.code === 'duplicate-name');
+  });
+});
+
 test('stale or hand-edited tag files skip invalid entries while keeping one protected built-in tag', async () => {
   await withTemp(async (_root, file, legacy) => {
     await writeFile(file, JSON.stringify({

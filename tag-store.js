@@ -260,16 +260,17 @@ function mutate(file, legacyMarksFile, change) {
 export async function addTag({ name, color, identity }, file = defaultTagsFile(), legacyMarksFile = defaultLegacyMarksFile()) {
   const tagName = requireName(name);
   requireColor(color);
-  requireIdentity(identity);
+  const hasIdentity = identity !== undefined && identity !== null;
+  if (hasIdentity) requireIdentity(identity);
   return mutate(file, legacyMarksFile, state => {
     if (state.tags.length >= MAX_TAGS) throw invalid('Too many tags', 409);
     if (state.tags.some(tag => sameName(tag.name, tagName))) throw invalid('A tag with this name already exists', 409, 'duplicate-name');
-    const assigned = state.assignments[identity] || [];
-    if (assigned.length >= MAX_TAGS_PER_SKILL) throw invalid('Too many tags on this skill', 409);
+    const assigned = hasIdentity ? state.assignments[identity] || [] : [];
+    if (hasIdentity && assigned.length >= MAX_TAGS_PER_SKILL) throw invalid('Too many tags on this skill', 409);
     const id = randomUUID();
     return {
       tags: [...state.tags, { id, name: tagName, color }],
-      assignments: { ...state.assignments, [identity]: [...assigned, id] },
+      assignments: hasIdentity ? { ...state.assignments, [identity]: [...assigned, id] } : state.assignments,
     };
   });
 }

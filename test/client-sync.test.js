@@ -43,9 +43,11 @@ test('tag actions are explicit POST for current session, action and params, with
   await api.requestTagAction('one', 'create', { identity: 'id', name: '自建', color: 'green' }, undefined, respond);
   await api.requestTagAction('one', 'update', { tagId: 'tag-1', name: '新名', color: 'blue' }, undefined, respond);
   await api.requestTagAction('one', 'delete', { tagId: 'tag-1' }, undefined, respond);
+  await api.requestTagAction('one', 'create', { name: '待用', color: 'teal' }, undefined, respond);
   assert.equal(requests[1][0], '/skill-catalog/api/tags?sessionId=one&action=create&identity=id&name=%E8%87%AA%E5%BB%BA&color=green');
   assert.equal(requests[2][0], '/skill-catalog/api/tags?sessionId=one&action=update&tagId=tag-1&name=%E6%96%B0%E5%90%8D&color=blue');
   assert.equal(requests[3][0], '/skill-catalog/api/tags?sessionId=one&action=delete&tagId=tag-1');
+  assert.equal(requests[4][0], '/skill-catalog/api/tags?sessionId=one&action=create&name=%E5%BE%85%E7%94%A8&color=teal');
 });
 
 test('tag request exposes JSON errors and code, and rejects non-JSON or empty responses', async () => {

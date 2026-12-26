@@ -266,16 +266,21 @@ export function apply(ctx, { summaryFile, tagsFile = defaultTagsFile(), marksFil
         const sessionId = url.searchParams.get('sessionId');
         const action = url.searchParams.get('action');
         const options = await resolveView(ctx, sessionId);
-        if (action === 'assign' || action === 'create') {
+        if (action === 'assign') {
           const identity = url.searchParams.get('identity');
           const snapshot = await ctx.skills.snapshot(options);
           if (!snapshot.skills.some(item => identityFor(item) === identity)) throw httpError(404, 'Skill not found');
-          if (action === 'assign') {
-            const raw = url.searchParams.get('tags') ?? '';
-            await setSkillTags(identity, raw ? raw.split(',') : [], tagsFile, marksFile);
-          } else {
-            await addTag({ name: url.searchParams.get('name'), color: url.searchParams.get('color'), identity }, tagsFile, marksFile);
+          const raw = url.searchParams.get('tags') ?? '';
+          await setSkillTags(identity, raw ? raw.split(',') : [], tagsFile, marksFile);
+        } else if (action === 'create') {
+          // Creating from tag management is library-only; the skill panel also
+          // passes an identity to apply the new tag to that skill right away.
+          const identity = url.searchParams.get('identity');
+          if (identity !== null) {
+            const snapshot = await ctx.skills.snapshot(options);
+            if (!snapshot.skills.some(item => identityFor(item) === identity)) throw httpError(404, 'Skill not found');
           }
+          await addTag({ name: url.searchParams.get('name'), color: url.searchParams.get('color'), identity }, tagsFile, marksFile);
         } else if (action === 'update') {
           const name = url.searchParams.get('name');
           await updateTag(url.searchParams.get('tagId'), {
