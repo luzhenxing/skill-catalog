@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "check": "node --check index.js && node --check catalog-core.js && node --check tag-store.js && node --check client.js && node --check bilingual.js && node --check summary-completion.js"
+    "check": "node --check index.js && node --check catalog-core.js && node --check tag-store.js && node --check update-check.js && node --check client.js && node --check bilingual.js && node --check summary-completion.js"
   },
   "exports": {
     ".": "./index.js",
@@ -14,7 +14,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "catalog-core.js", "tag-store.js", "bilingual.js", "summary-completion.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md"],
+  "files": ["index.js", "catalog-core.js", "tag-store.js", "update-check.js", "bilingual.js", "summary-completion.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-conversation"] }

@@ -247,5 +247,5 @@ test('the obsolete marks and sync routes are not registered', () => {
   apply(ctx);
   assert.equal(calls.some(item => item?.path === '/skill-catalog/api/marks'), false);
   assert.equal(calls.some(item => item?.path === '/skill-catalog/api/sync'), false);
-  assert.deepEqual(calls.filter(item => item?.path).map(item => item.path).sort(), ['/skill-catalog/api', '/skill-catalog/api/summaries', '/skill-catalog/api/tags']);
+  assert.deepEqual(calls.filter(item => item?.path).map(item => item.path).sort(), ['/skill-catalog/api', '/skill-catalog/api/summaries', '/skill-catalog/api/tags', '/skill-catalog/api/update-check']);
 });

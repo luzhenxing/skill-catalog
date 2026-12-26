@@ -81,6 +81,38 @@ window.__ModuleLoader__.load({
       if (!result.valid) throw new Error('Summary response was not valid JSON');
       return result.value;
     }
+    const UPDATE_FILE_CHANGES = ['added', 'removed', 'modified'];
+    function validUpdateResult(result) {
+      if (!result || typeof result !== 'object' || Array.isArray(result)) return false;
+      if (result.status === 'unavailable') return typeof result.reason === 'string' && result.reason.length > 0 && result.reason.length <= 100;
+      if (!['current', 'upstream-updated', 'local-modified', 'both-changed'].includes(result.status)) return false;
+      if (typeof result.upstreamChanged !== 'boolean' || typeof result.localModified !== 'boolean') return false;
+      const upstreamChanged = result.status === 'upstream-updated' || result.status === 'both-changed';
+      if (result.upstreamChanged !== upstreamChanged) return false;
+      if (result.localModified !== (result.status === 'local-modified' || result.status === 'both-changed')) return false;
+      if (upstreamChanged) {
+        if (result.files !== null && !(Array.isArray(result.files) && result.files.length <= 500 && result.files.every(file =>
+          file && typeof file === 'object' && typeof file.path === 'string' && file.path.length > 0 && file.path.length <= 4096 && UPDATE_FILE_CHANGES.includes(file.change)))) return false;
+        if (result.moved !== undefined && result.moved !== null) {
+          if (typeof result.moved !== 'object' || Array.isArray(result.moved) || typeof result.moved.from !== 'string' || typeof result.moved.to !== 'string'
+            || result.moved.from.length === 0 || result.moved.to.length === 0 || result.moved.from.length > 1024 || result.moved.to.length > 1024) return false;
+        }
+      }
+      return true;
+    }
+    async function requestUpdateCheck(sessionId, skillIdentity, signal, fetcher = fetch) {
+      const query = new URLSearchParams({ sessionId, identity: skillIdentity });
+      const response = await fetcher('/skill-catalog/api/update-check?' + query.toString(), { method: 'POST', credentials: 'same-origin', headers: { 'x-skill-catalog-request': 'update-check' }, signal });
+      const result = await readJsonResponse(response);
+      if (!response.ok) {
+        const error = new Error(result.valid && typeof result.value?.error === 'string' && result.value.error ? result.value.error : 'Update check failed');
+        if (result.valid && typeof result.value?.code === 'string') error.code = result.value.code;
+        throw error;
+      }
+      if (!result.valid) throw new Error('Update check response was not valid JSON');
+      if (!validUpdateResult(result.value)) throw new Error('Invalid update check response');
+      return result.value;
+    }
     function createSummaryController() {
       let generation = 0;
       let inFlight = false;
@@ -154,6 +186,11 @@ window.__ModuleLoader__.load({
         inputError: '当前会话的输入框不可用，请切回对话后重试。', duplicate: '该 Skill 已加入当前草稿。', cancel: '取消', cancelled: '已从当前草稿移除所选 Skill。',
         unsafe: '草稿或选中状态已变化，无法安全定位这个 Skill；请在输入框手动编辑。', changed: '草稿正在发送或已变化，请重试；原有内容没有被覆盖。',
         installedFrom: '安装来源：', installedAt: '安装时间：', modifiedAfterInstall: '安装后已修改',
+        checkUpdate: '检查更新', recheckUpdate: '重新检查', updateChecking: '检查中…', updateHint: '只读检查：只读取 GitHub 上的目录树和文件差异，不会下载、覆盖或上传本地文件。',
+        updateCurrent: '已是最新', updateUpstream: '上游有更新', updateLocal: '仅本地已修改', updateBoth: '两边都有变化', updateUnavailable: '无法检查',
+        updateFiles: '上游文件差异', updateFilesMore: '仅显示前 {shown} 项，共 {count} 项变更。', updateMoved: '上游目录已从 {from} 移到 {to}，文件内容未变。', updateLocationMissing: '上游当前未找到原来的安装目录，可能已移动或删除。', updateDiffUnavailable: '已确认上游内容有变化，但未能读取文件差异。', updateNoFileDiff: '未发现文件内容差异，可能仅目录结构或文件权限有变化。', updateLocalNote: '上游未变，本地文件与安装时不同。', updateBothNote: '上游有更新，本地也有修改；此检查不会覆盖任何一边。',
+        updateAdded: '新增', updateRemoved: '删除', updateModified: '修改',
+        updateReasonNetwork: '网络错误，无法连接 GitHub。', updateReasonTimeout: 'GitHub 响应超时，请稍后重试。', updateReasonRateLimited: 'GitHub 访问次数受限，请稍后再试。', updateReasonHttp: 'GitHub 请求失败（{status}）。', updateReasonInvalid: 'GitHub 返回了无法识别的内容。', updateReasonTruncated: '仓库文件树过大，GitHub 返回的结果不完整。', updateReasonTooLarge: '上游文件树响应过大，无法检查。', updateReasonLocal: '本地安装信息不可核验，无法检查。', updateReasonRequest: '检查请求失败，请稍后重试。',
         completeSummaries: '补完说明', stopSummarizing: '停止', summarizing: '正在调用大模型补全说明…', summaryProgress: '已补全 {completed} 项，正在继续处理剩余 {remaining} 项…', summaryDone: '已补全 {completed} 项说明。', summaryUpToDate: '所有 Skill 都已有说明。', summaryCancelled: '已停止补全，本次完成 {completed} 项，剩余 {remaining} 项。', summaryStopped: '本次补全 {completed} 项，剩余 {remaining} 项未完成，可稍后重试。', summaryFailed: '“{name}”生成失败；本次已补全 {completed} 项，剩余 {remaining} 项，可稍后重试。', summaryError: '补全说明失败，请稍后重试。', summaryNoModel: '当前会话没有可用模型，无法补全说明。', summaryConflicts: '另有 {count} 个同名但原文不同的 Skill；说明 JSON 按名称保存，因此未自动补全。',
         addTag: '＋ 标签', tagPanelFor: '为 {name} 选择标签', tagPanelHint: '勾选后点“保存”才会生效，可多选；新建的标签也会一并保存并贴给当前 Skill。', tagsSaved: '标签已保存', tagCreated: '标签已创建', tagUpdated: '标签已更新', tagDeleted: '标签已删除', tagSaveError: '标签保存失败，请重试。', tagNameInvalid: '标签名称需为 1–12 个字。', tagDuplicate: '已有同名标签。',
         newTagName: '新标签名称', tagColor: '标签颜色', managerNewTag: '新建标签', managerNewTagHint: '新标签只加入标签库，不会自动贴给任何 Skill；可在卡片上按需添加。', createGlobalTag: '新建标签', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', presetLocked: '预置标签：不可删除，可改名或换色', filterGroupLabel: '按标签筛选', showAllTags: '展开全部（{count}）', showAllTagsAria: '展开全部标签，共 {count} 个', collapseTags: '收起标签', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
@@ -171,6 +208,11 @@ window.__ModuleLoader__.load({
         inputError: 'This session’s composer is unavailable. Switch to the conversation and retry.', duplicate: 'This skill is already in the draft.', cancel: 'Cancel', cancelled: 'Removed the selected skill from the current draft.',
         unsafe: 'The draft or selection changed, so this skill cannot be safely located. Edit it in the composer instead.', changed: 'The draft changed or is being sent. Try again; the previous content was not overwritten.',
         installedFrom: 'Installed from: ', installedAt: 'Installed: ', modifiedAfterInstall: 'Modified after install',
+        checkUpdate: 'Check for updates', recheckUpdate: 'Check again', updateChecking: 'Checking…', updateHint: 'Read-only: inspects GitHub trees and file differences only. It never downloads, overwrites or uploads local files.',
+        updateCurrent: 'Up to date', updateUpstream: 'Update available upstream', updateLocal: 'Local changes only', updateBoth: 'Both sides changed', updateUnavailable: 'Unable to check',
+        updateFiles: 'Upstream file differences', updateFilesMore: 'Showing {shown} of {count} changes.', updateMoved: 'The upstream folder moved from {from} to {to}; file contents are unchanged.', updateLocationMissing: 'The originally installed folder was not found upstream; it may have been moved or removed.', updateDiffUnavailable: 'Upstream content changed, but its file differences could not be read.', updateNoFileDiff: 'No content differences found; only folder structure or file modes may have changed.', updateLocalNote: 'Upstream is unchanged; local files differ from the installed version.', updateBothNote: 'Upstream has changed and local files were modified; this check overwrites neither side.',
+        updateAdded: 'Added', updateRemoved: 'Removed', updateModified: 'Modified',
+        updateReasonNetwork: 'Network error: GitHub could not be reached.', updateReasonTimeout: 'GitHub timed out. Try again later.', updateReasonRateLimited: 'GitHub rate limit reached. Try again later.', updateReasonHttp: 'GitHub request failed ({status}).', updateReasonInvalid: 'GitHub returned an unrecognized response.', updateReasonTruncated: 'The repository tree is too large, so GitHub returned an incomplete result.', updateReasonTooLarge: 'The upstream tree response is too large to inspect.', updateReasonLocal: 'The local installation could not be verified.', updateReasonRequest: 'The update check request failed. Try again later.',
         completeSummaries: 'Complete descriptions', stopSummarizing: 'Stop', summarizing: 'Asking the model for descriptions…', summaryProgress: 'Completed {completed}; continuing with {remaining} remaining…', summaryDone: 'Completed {completed} descriptions.', summaryUpToDate: 'Every skill already has a description.', summaryCancelled: 'Stopped after completing {completed}; {remaining} remain.', summaryStopped: 'Completed {completed}; {remaining} remain. Try again later.', summaryFailed: '“{name}” failed; completed {completed} and {remaining} remain. Try again later.', summaryError: 'Could not complete descriptions. Try again later.', summaryNoModel: 'No model is available for this session.', summaryConflicts: '{count} same-name skill(s) have different source text and were not auto-filled because the JSON is keyed by name.',
         addTag: '＋ Tag', tagPanelFor: 'Choose tags for {name}', tagPanelHint: 'Changes apply only when you click Save. Pick as many as you need; a new tag is saved and attached to this skill at the same time.', tagsSaved: 'Tags saved', tagCreated: 'Tag created', tagUpdated: 'Tag updated', tagDeleted: 'Tag deleted', tagSaveError: 'Could not save tags. Try again.', tagNameInvalid: 'Tag names must be 1–12 characters.', tagDuplicate: 'A tag with this name already exists.',
         newTagName: 'New tag name', tagColor: 'Tag color', managerNewTag: 'New tag', managerNewTagHint: 'New tags are added to the library only. Apply them from a skill card when needed.', createGlobalTag: 'Create tag', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', presetLocked: 'Preset tag: cannot be deleted; you can rename or recolor it', filterGroupLabel: 'Filter by tag', showAllTags: 'Show all ({count})', showAllTagsAria: 'Show all {count} tags', collapseTags: 'Collapse tags', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
@@ -288,7 +330,172 @@ window.__ModuleLoader__.load({
         return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
       } catch { return ''; }
     };
-    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, isProtectedTag, isTagCardDirty, sortTagsByUsage, filterTagLabel, wrappedRowCount, fitFilterTags, sameTagIds, planTagSave, TAG_COLORS });
+    // Local search: no embeddings and no network. Ranking prefers exact names
+    // and user tags, while still matching descriptions, invocation guidance and
+    // install labels. A phrase combines the whole-phrase score with component
+    // scores when every strong component matches (with a guarded bigram
+    // fallback for long unsegmented Chinese queries).
+    const searchSegmenter = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+      : null;
+    const SEARCH_STOP_WORDS = new Set([
+      '请', '帮', '我', '你', '找', '找一找', '找找', '写', '做', '用', '查', '查看', '生成', '做一个', '做一份', '帮我',
+      '一个', '一份', '如何', '怎么', '怎样', '什么', '哪些', '是否', '需要', '想要', '的', '了', '和', '与', '或', '把', '给', '来', '在', '到',
+      '整理', '处理', '管理', '获取', '了解', '学会', '一下', '这个', '那个', '可以', '能', '我想', '我要',
+    ]);
+    const SEARCH_CLAUSE_SPLIT = /[，,。;；!！?？\n]|\.(?=\s|$)/;
+    const SEARCH_NEGATED_CLAUSE = /(?:不负责|不适用于|不适用|不用于|不处理|不支持|不包括|不包含|不涉及|不提供|不在本|不在该|无法|not for\b|not intended for\b|not designed for\b|not meant for\b|does not (?:cover|support|handle|include)\b|doesn['’]t (?:cover|support|handle|include)\b)/i;
+    const SEARCH_ALIASES = {
+      '表格': ['sheets'], '电子表格': ['sheets'], '演示文稿': ['slides'], '幻灯片': ['slides'], 'ppt': ['slides'],
+      '审批': ['approval'], '日历': ['calendar'], '日程': ['calendar'], '邮件': ['mail'], '邮箱': ['mail'], '考勤': ['attendance'],
+      '文档': ['doc'], '知识库': ['wiki'], '知识空间': ['wiki'], '画板': ['whiteboard'], '白板': ['whiteboard'],
+      '图片': ['image'], '生图': ['image'], '搜索': ['search'], '网页': ['web'], '会议': ['meeting'], '纪要': ['summary'],
+      '任务': ['task'], '联系人': ['contact'], '性能': ['performance'], '组件': ['components'], '拷问': ['追问'], '周报': ['standup'],
+      '检查': ['审查', 'review', 'audit', 'check'], '云盘': ['drive'], '云文档': ['doc'],
+    };
+    const normalizeSearchText = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase();
+    const searchVariantsFor = token => [token, ...(SEARCH_ALIASES[token] || [])];
+    const positiveSearchIncludes = (text, token) => {
+      if (!text.includes(token)) return false;
+      const hits = text.split(SEARCH_CLAUSE_SPLIT).filter(clause => clause.includes(token));
+      return hits.some(clause => !SEARCH_NEGATED_CLAUSE.test(clause));
+    };
+    const cleanupSearchPhrase = phrase => {
+      let rest = phrase;
+      const polite = rest.match(/^(?:请|麻烦)?(?:帮我|帮忙|给我|我想|我要|想|要)(.*)$/u);
+      if (polite) rest = polite[1];
+      const verb = rest.match(/^(?:找一找|找找|查找|搜索|找|写|做|查|查看|用|生成|整理|处理|了解|学习|学|来)(?:一下|一个|一份|个|份)?(.*)$/u);
+      if (verb) rest = verb[1];
+      return rest.trim() || phrase;
+    };
+    const rawSearchTokens = phrase => {
+      const pieces = [];
+      let hanRun = '';
+      const flush = () => { if (hanRun) { pieces.push(hanRun); hanRun = ''; } };
+      const parts = searchSegmenter
+        ? [...searchSegmenter.segment(phrase)]
+        : (String(phrase).match(/[\p{Script=Han}]+|[a-z0-9]+/gu) || []).map(segment => ({ segment, isWordLike: true }));
+      for (const part of parts) {
+        if (!part.isWordLike) { flush(); continue; }
+        const word = normalizeSearchText(part.segment);
+        if (!word) continue;
+        if (/^[\p{Script=Han}]$/u.test(word)) { hanRun += word; continue; }
+        flush();
+        if (word.length >= 2 || /[a-z0-9]/.test(word)) pieces.push(word);
+      }
+      flush();
+      const kept = [];
+      for (const piece of pieces) {
+        if (SEARCH_STOP_WORDS.has(piece)) continue;
+        if (!kept.includes(piece)) kept.push(piece);
+      }
+      return kept.length ? kept : [phrase];
+    };
+    const searchTokensFor = phrase => {
+      const tokens = rawSearchTokens(cleanupSearchPhrase(phrase));
+      if (tokens.length === 1 && /^[\p{Script=Han}]{3,}$/u.test(tokens[0])) {
+        const chars = [...tokens[0]];
+        const chunks = [];
+        for (let i = 0; i < chars.length; i += 2) chunks.push(chars.slice(i, i + 2).join(''));
+        return { tokens: chunks, fuzzy: true };
+      }
+      return { tokens, fuzzy: false };
+    };
+    const searchFieldsForSkill = (skill, tags, language) => {
+      const localized = summary(skill, language);
+      const fields = [];
+      const add = (kind, text, weight) => {
+        const normalized = normalizeSearchText(text);
+        if (normalized) fields.push({ kind, text: normalized, weight });
+      };
+      add('name', skill?.name, 0);
+      for (const tag of tagsForSkill(skill, tags)) add('tag', tag.name, 70);
+      add('brief', localized.brief, 46);
+      add('description', skill?.description, 24);
+      add('localizedDescription', localized.description, 20);
+      add('whenToUse', skill?.whenToUse, 10);
+      add('localizedWhenToUse', localized.whenToUse, 10);
+      add('source', skill?.source, 3);
+      add('installLabel', skill?.provenance?.install?.label, 3);
+      return fields;
+    };
+    const scoreSearchField = (field, token) => {
+      let best = 0;
+      searchVariantsFor(token).forEach((variant, index) => {
+        let score = 0;
+        if (field.text === variant) score = field.kind === 'tag' ? field.weight * 1.5 : field.weight;
+        else if (variant.length && (field.kind === 'name' || field.kind === 'tag' ? field.text.includes(variant) : positiveSearchIncludes(field.text, variant))) {
+          score = field.kind === 'tag' ? field.weight * 0.6 : field.weight;
+        }
+        if (index > 0) score *= 0.6;
+        if (score > best) best = score;
+      });
+      return best;
+    };
+    const scoreSearchToken = (fields, token) => {
+      let score = 0;
+      for (const field of fields) {
+        if (field.kind === 'name') {
+          let best = 0;
+          searchVariantsFor(token).forEach((variant, index) => {
+            let value = 0;
+            if (field.text === variant) value = 260;
+            else if (field.text.split(/[-_./\s]+/).includes(variant)) value = 150;
+            else if (field.text.startsWith(variant)) value = 140;
+            else if (field.text.includes(variant)) value = 85;
+            if (index > 0) value *= 0.6;
+            if (value > best) best = value;
+          });
+          score += best;
+        } else score += scoreSearchField(field, token);
+      }
+      return score;
+    };
+    const rankSkills = (skills, query, options = {}) => {
+      const list = Array.isArray(skills) ? skills : [];
+      const tags = Array.isArray(options.tags) ? options.tags : [];
+      const language = options.language === 'en' ? 'en' : 'zh';
+      const filter = typeof options.filter === 'string' ? options.filter : 'all';
+      const candidates = [];
+      list.forEach((skill, index) => {
+        if (matchesTagFilter(skill, filter, tags)) candidates.push({ skill, index });
+      });
+      const normalized = normalizeSearchText(query).trim();
+      if (!normalized) return candidates.map(item => item.skill);
+      const rawPhrases = normalized.split(/\s+/).filter(Boolean).slice(0, 12);
+      const phrases = rawPhrases.map(cleanupSearchPhrase).map(value => value.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 12);
+      const info = (phrases.length ? phrases : rawPhrases).map(phrase => ({ phrase, ...searchTokensFor(phrase) }));
+      const rows = [];
+      for (const { skill, index } of candidates) {
+        const fields = searchFieldsForSkill(skill, tags, language);
+        let total = 0;
+        let matched = true;
+        for (const { phrase, tokens, fuzzy } of info) {
+          const exact = scoreSearchToken(fields, phrase);
+          let tokenScore = 0;
+          let hits = 0;
+          let strong = 0;
+          let strongHits = 0;
+          for (const token of tokens) {
+            const score = scoreSearchToken(fields, token);
+            if (score) hits++;
+            if (!/^[\p{Script=Han}]$/u.test(token)) { strong++; if (score) strongHits++; }
+            tokenScore += score;
+          }
+          const single = tokens.length === 1 && tokens[0] === phrase;
+          const strongAll = strong ? strongHits === strong : hits === tokens.length;
+          const coverage = strong ? strongHits / strong : hits / tokens.length;
+          const partialOk = fuzzy && strong >= 2 && strongHits >= 2 && coverage >= 0.6;
+          const phraseScore = single ? exact : exact + (strongAll ? tokenScore * 0.8 : partialOk ? tokenScore * 0.8 * coverage : 0);
+          if (!phraseScore) { matched = false; break; }
+          total += phraseScore;
+        }
+        if (matched && total > 0) rows.push({ skill, score: Math.round(total * 10) / 10, index });
+      }
+      rows.sort((a, b) => b.score - a.score || a.index - b.index);
+      return rows.map(row => row.skill);
+    };
+    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, requestUpdateCheck, validUpdateResult, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, isProtectedTag, isTagCardDirty, sortTagsByUsage, filterTagLabel, wrappedRowCount, fitFilterTags, sameTagIds, planTagSave, TAG_COLORS, normalizeSearchText, cleanupSearchPhrase, searchTokensFor, searchFieldsForSkill, scoreSearchToken, positiveSearchIncludes, rankSkills });
     function Icon() {
       // Lucide book-open-check v1.69.0 (ISC); see README for source and license notice.
       return h('svg', { viewBox: '0 0 24 24', width: 17, height: 17, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
@@ -394,6 +601,7 @@ window.__ModuleLoader__.load({
       const [tagFeedback, setTagFeedback] = React.useState(null);
       const [revision, refresh] = React.useReducer(n => n + 1, 0);
       const [summaryState, setSummaryState] = React.useState(null);
+      const [updateChecks, setUpdateChecks] = React.useState({});
       const tagInFlight = React.useRef(false);
       const managerColorRefs = React.useRef([]);
       const managerInputRef = React.useRef(null);
@@ -414,6 +622,7 @@ window.__ModuleLoader__.load({
       const requestController = React.useRef(null);
       const detailController = React.useRef(null);
       const detailRequestSeq = React.useRef(new Map());
+      const updateControllers = React.useRef(new Map());
       const dialogRef = React.useRef(null);
       const tagUiRef = React.useRef({});
       tagUiRef.current = { editor: tagEditor, manager: tagManager, escape: handleTagEscape };
@@ -425,6 +634,7 @@ window.__ModuleLoader__.load({
         setNewTag({ name: '', color: TAG_COLORS[0] }); setManagerNewTag({ name: '', color: TAG_COLORS[0] }); clearTagCardState();
         setTagFeedback(null);
         summaryController.current.cancel(); summaryAbort.current?.abort(); summaryAbort.current = null; setSummaryState(null);
+        updateControllers.current.forEach(controller => controller.abort()); updateControllers.current.clear(); setUpdateChecks({});
         requestController.current = controller;
         detailController.current?.abort();
         detailController.current = new AbortController();
@@ -433,7 +643,7 @@ window.__ModuleLoader__.load({
         getJson(sessionId, null, controller.signal).then(data => {
           if (!controller.signal.aborted && view()?.sessionId === sessionId) setCatalog({ sessionId, revision, ...data });
         }).catch(e => { if (!controller.signal.aborted && view()?.sessionId === sessionId) setError(e.message); }).finally(() => { if (!controller.signal.aborted && view()?.sessionId === sessionId) setLoading(false); });
-        return () => { controller.abort(); detailController.current?.abort(); tagInFlight.current = false; clearTagCardNoticeTimers(); summaryController.current.cancel(); summaryAbort.current?.abort(); if (requestController.current === controller) requestController.current = null; };
+        return () => { controller.abort(); detailController.current?.abort(); updateControllers.current.forEach(item => item.abort()); updateControllers.current.clear(); tagInFlight.current = false; clearTagCardNoticeTimers(); summaryController.current.cancel(); summaryAbort.current?.abort(); if (requestController.current === controller) requestController.current = null; };
       }, [activeSession?.sessionId, revision]);
       React.useEffect(() => {
         if (!activeSession) return;
@@ -933,18 +1143,72 @@ window.__ModuleLoader__.load({
         if (result !== 'removed') { setNotice(result === 'unsafe' ? t.unsafe : t.changed); return; }
         setError(''); setNotice(t.cancelled);
       }
+      async function checkUpdate(skill) {
+        const sessionId = activeSession.sessionId;
+        if (!currentCatalog || currentCatalog.sessionId !== sessionId || currentCatalog.revision !== revision || view()?.sessionId !== sessionId) return;
+        const key = identity(skill);
+        if (updateControllers.current.has(key)) return;
+        const controller = new AbortController();
+        updateControllers.current.set(key, controller);
+        setUpdateChecks(prev => ({ ...prev, [key]: { sessionId, revision, phase: 'checking' } }));
+        try {
+          const result = await requestUpdateCheck(sessionId, key, controller.signal);
+          if (controller.signal.aborted || view()?.sessionId !== sessionId) return;
+          setUpdateChecks(prev => ({ ...prev, [key]: { sessionId, revision, phase: 'done', result } }));
+        } catch (e) {
+          if (controller.signal.aborted || view()?.sessionId !== sessionId) return;
+          setUpdateChecks(prev => ({ ...prev, [key]: { sessionId, revision, phase: 'error', errorCode: typeof e?.code === 'string' ? e.code : 'request-failed' } }));
+        } finally {
+          if (updateControllers.current.get(key) === controller) updateControllers.current.delete(key);
+        }
+      }
+      function updateReason(code, httpStatus) {
+        if (code === 'network') return t.updateReasonNetwork;
+        if (code === 'timeout') return t.updateReasonTimeout;
+        if (code === 'rate-limited') return t.updateReasonRateLimited;
+        if (code === 'http-error') return t.updateReasonHttp.replace('{status}', String(httpStatus ?? '—'));
+        if (code === 'invalid-response') return t.updateReasonInvalid;
+        if (code === 'tree-truncated') return t.updateReasonTruncated;
+        if (code === 'response-too-large') return t.updateReasonTooLarge;
+        if (code === 'local-unreadable' || code === 'invalid-target' || code === 'update-unsupported') return t.updateReasonLocal;
+        return t.updateReasonRequest;
+      }
+      function updateResult(check) {
+        if (check.phase === 'checking') return h('span', { className: 'sc-update-label' }, t.updateChecking);
+        if (check.phase === 'error') return h('span', { className: 'sc-update-label' }, updateReason(check.errorCode));
+        const result = check.result;
+        if (result.status === 'unavailable') return h(React.Fragment, null,
+          h('span', { className: 'sc-update-label' }, t.updateUnavailable),
+          h('p', { className: 'sc-update-note' }, updateReason(result.reason, result.httpStatus)));
+        const labels = { current: t.updateCurrent, 'upstream-updated': t.updateUpstream, 'local-modified': t.updateLocal, 'both-changed': t.updateBoth };
+        const changeLabels = { added: t.updateAdded, removed: t.updateRemoved, modified: t.updateModified };
+        const notes = [];
+        if (result.locationMissing) notes.push(t.updateLocationMissing);
+        else if (result.moved) notes.push(t.updateMoved.replace('{from}', result.moved.from).replace('{to}', result.moved.to));
+        else if (result.upstreamChanged && result.files === null) notes.push(t.updateDiffUnavailable);
+        else if (result.upstreamChanged && Array.isArray(result.files) && result.files.length === 0) notes.push(t.updateNoFileDiff);
+        if (result.status === 'local-modified') notes.push(t.updateLocalNote);
+        if (result.status === 'both-changed') notes.push(t.updateBothNote);
+        const files = result.upstreamChanged && Array.isArray(result.files) ? result.files : [];
+        const shown = files.slice(0, 50);
+        const total = Number.isInteger(result.fileCount) && result.fileCount >= files.length ? result.fileCount : files.length;
+        return h(React.Fragment, null,
+          h('span', { className: 'sc-update-label' }, labels[result.status]),
+          notes.map((note, index) => h('p', { className: 'sc-update-note', key: index }, note)),
+          shown.length > 0 && h('ul', { className: 'sc-update-files', 'aria-label': t.updateFiles }, shown.map(file =>
+            h('li', { key: `${file.change}:${file.path}` },
+              h('span', { className: 'sc-update-change sc-update-change-' + file.change }, changeLabels[file.change]),
+              h('code', null, file.path)))),
+          total > shown.length && h('p', { className: 'sc-update-note sc-update-more' }, t.updateFilesMore.replace('{shown}', String(shown.length)).replace('{count}', String(total))));
+      }
       const selectedSkills = draftSkills.selected(activeSession.sessionId, activeSession.input, activeSession.inputActions);
       const currentCatalog = catalog?.sessionId === activeSession.sessionId && catalog.revision === revision ? catalog : null;
       const currentDetail = detail.sessionId === activeSession.sessionId && detail.revision === revision ? detail.items : {};
       const currentTags = Array.isArray(currentCatalog?.tags) ? currentCatalog.tags : [];
       const activeFilter = filter === 'all' || filter === 'untagged' || currentTags.some(tag => tag.id === filter) ? filter : 'all';
       const chooseFilter = value => setFilter(current => current === value ? 'all' : value);
-      const skills = (currentCatalog?.skills || []).filter(skill => {
-        const term = search.trim().toLocaleLowerCase();
-        const localized = summary(skill, language);
-        const skillTags = tagsForSkill(skill, currentTags);
-        return (!term || [skill.name, skill.description, skill.whenToUse, localized.brief, localized.description, localized.whenToUse, skill.source, skill.provenance?.install?.label, ...skillTags.map(tag => tag.name)].some(s => String(s || '').toLocaleLowerCase().includes(term))) && matchesTagFilter(skill, activeFilter, currentTags);
-      });
+      const filteredSkills = (currentCatalog?.skills || []).filter(skill => matchesTagFilter(skill, activeFilter, currentTags));
+      const skills = rankSkills(filteredSkills, search, { tags: currentTags, language });
       const btn = (label, click, className = 'sc-button', extra = {}) => h('button', { type: 'button', className, onClick: click, ...extra }, label);
       const tagPill = tag => h('span', { className: 'sc-tag sc-tag-' + tag.color, key: tag.id }, tag.name);
       const currentSummary = summaryState?.sessionId === activeSession.sessionId && summaryState.revision === revision ? summaryState : null;
@@ -1011,6 +1275,9 @@ window.__ModuleLoader__.load({
               const draftIds = editorOpen && tagDraft && tagDraft.key === skillKey ? tagDraft.selected : savedIds;
               const draftChanged = !sameTagIds(draftIds, savedIds);
               const canSave = draftChanged || !!safeTagName(newTag.name);
+              const updateAvailable = skill.source === 'user-agents' && skill.provenance?.kind === 'third-party' && install?.sourceType === 'github' && typeof skill.provenance?.modified === 'boolean';
+              const updateCheck = updateAvailable && updateChecks[skillKey]?.sessionId === activeSession.sessionId && updateChecks[skillKey]?.revision === revision ? updateChecks[skillKey] : null;
+              const checkingUpdate = updateCheck?.phase === 'checking';
               return h('article', { className: 'sc-card', key: skillKey },
                 h('div', { className: 'sc-card-head' }, h('div', null, h('div', { className: 'sc-name' }, skill.name), h('div', { className: 'sc-origin' }, sourceNames[language][skill.source] || t.unknownSource)), btn(t.explain + ' ' + (open ? '⌃' : '⌄'), () => expand(skill), 'sc-text-button', { 'aria-expanded': !!open })),
                 localized.languageNotice && h('p', { className: 'sc-language-note', role: 'status' }, t[localized.languageNotice]),
@@ -1040,6 +1307,9 @@ window.__ModuleLoader__.load({
                   installUrl ? h('a', { href: installUrl, target: '_blank', rel: 'noopener noreferrer' }, String(install.label || installUrl)) : h('span', null, String(install.label || '')),
                   installedAt && h('small', null, t.installedAt + installedAt),
                   skill.provenance?.modified === true && h('span', { className: 'sc-modified' }, t.modifiedAfterInstall)),
+                updateAvailable && h('div', { className: 'sc-update' },
+                  btn(checkingUpdate ? t.updateChecking : updateCheck ? t.recheckUpdate : t.checkUpdate, () => checkUpdate(skill), 'sc-update-button', { disabled: checkingUpdate, 'aria-busy': checkingUpdate || undefined, title: t.updateHint, 'aria-label': `${checkingUpdate ? t.updateChecking : updateCheck ? t.recheckUpdate : t.checkUpdate} ${skill.name}` }),
+                  updateCheck && h('div', { className: 'sc-update-result' + (updateCheck.phase === 'error' ? ' sc-update-error' : updateCheck.phase === 'done' ? ' sc-update-' + updateCheck.result.status : ''), role: updateCheck.phase === 'error' || updateCheck.result?.status === 'unavailable' ? 'alert' : 'status' }, updateResult(updateCheck))),
                 h('div', { className: 'sc-card-foot' },
                   skill.canUse ? btn(selectedSkills.includes(skill.name) ? t.duplicate : t.use, () => use(skill), 'sc-use', { disabled: selectedSkills.includes(skill.name) }) : h('span', { className: 'sc-unavailable' }, t.unavailable)),
                 open && h('div', { className: 'sc-detail' }, open.loading ? t.detailLoading : open.error ? open.error : h(React.Fragment, null,
@@ -1246,6 +1516,25 @@ window.__ModuleLoader__.load({
 @media(max-width:440px){.sc-tagcard-summary-row{padding:12px}.sc-tagcard-editor{padding:12px}.sc-tagcard-confirm,.sc-tagcard-guard{padding:10px}}
 .sc-tag-add:focus-visible,.sc-icon-button:focus-visible,.sc-tag-name-input:focus-visible,.sc-swatch:focus-visible,.sc-tag-create-button:focus-visible,.sc-tag-save:focus-visible,.sc-tag-delete:focus-visible,.sc-delete-button:focus-visible,.sc-manager-name:focus-visible,.sc-manage-tags:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 @media(max-width:440px){.sc-manager-head{padding:56px 16px 12px}.sc-manager-fixed{padding:16px 16px 15px}.sc-manager-scroll{padding:10px 16px 18px}.sc-tag-panel{padding:10px}}
+.sc-update{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--dsw-alias-border-l1)}
+.sc-update-button{flex:none;min-height:30px;padding:5px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:transparent;color:var(--dsw-alias-brand-primary);font:inherit;font-size:12px;line-height:1.4;cursor:pointer}
+.sc-update-button:not(:disabled):hover{background:var(--dsw-alias-bg-layer-2)}
+.sc-update-button:disabled{opacity:.6;cursor:default}
+.sc-update-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.sc-update-result{flex:1 1 220px;min-width:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
+.sc-update-label{display:inline-flex;align-items:center;min-height:20px;padding:2px 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:600;line-height:1.4}
+.sc-update-current>.sc-update-label,.sc-update-upstream-updated>.sc-update-label,.sc-update-both-changed>.sc-update-label{color:var(--dsw-alias-brand-primary)}
+.sc-update-unavailable>.sc-update-label,.sc-update-error>.sc-update-label{color:var(--dsw-alias-state-error-primary)}
+.sc-update-note{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
+.sc-update-files{list-style:none;margin:6px 0 0;padding:0;max-height:180px;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.sc-update-files li{display:flex;align-items:baseline;gap:8px;padding:4px 8px;font-size:12px;line-height:1.45}
+.sc-update-files li+li{border-top:1px solid var(--dsw-alias-border-l1)}
+.sc-update-change{flex:none;min-width:2.5em;font-size:11px;font-weight:600}
+.sc-update-change-added{color:var(--dsw-alias-brand-primary)}
+.sc-update-change-removed{color:var(--dsw-alias-state-error-primary)}
+.sc-update-change-modified{color:var(--dsw-alias-label-secondary)}
+.sc-update-files code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:var(--dsw-alias-label-primary);white-space:normal;overflow-wrap:anywhere;min-width:0}
+@media(max-width:440px){.sc-update{gap:8px}.sc-update-result{flex-basis:100%}}
 `;
     return { inject: ['slots'], apply(ctx) {
       const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);

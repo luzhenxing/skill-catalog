@@ -1,11 +1,12 @@
 import { lstat, open, opendir, readFile, realpath } from 'node:fs/promises';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { classifyProvenance, identityFor, installedRecordFor, normalizeCatalog } from './catalog-core.js';
 import { displaySummary } from './bilingual.js';
 import { addTag, defaultLegacyMarksFile, defaultTagsFile, deleteTag, readTags, setSkillTags, updateTag } from './tag-store.js';
 import { completeSummaryBatch, summaryProgress } from './summary-completion.js';
+import { checkGithubUpdate } from './update-check.js';
 
 const MAX_SKILL_DEPTH = 8;
 const MAX_SKILL_ENTRIES = 512;
@@ -14,6 +15,24 @@ const MAX_SKILL_TOTAL_BYTES = 4 * 1024 * 1024;
 
 function gitObjectHash(kind, data) {
   return createHash('sha1').update(`${kind} ${data.length}\0`).update(data).digest();
+}
+
+// The skills CLI stores GitHub folder hashes with text line endings normalized
+// to LF. Normalizing CRLF here prevents Windows checkouts from looking edited.
+// NUL bytes mark binary content, which must keep its exact bytes.
+function normalizedGitBlob(content) {
+  if (content.includes(0)) return content;
+  let index = content.indexOf('\r\n');
+  if (index === -1) return content;
+  const parts = [];
+  let start = 0;
+  while (index !== -1) {
+    parts.push(content.subarray(start, index));
+    start = index + 1;
+    index = content.indexOf('\r\n', start);
+  }
+  parts.push(content.subarray(start));
+  return Buffer.concat(parts);
 }
 
 function samePath(left, right) {
@@ -66,7 +85,7 @@ async function hashSkillTree(directory) {
           bytes += content.length;
           if (bytes > MAX_SKILL_TOTAL_BYTES) throw new Error('Skill tree too large');
           mode = '100644';
-          hash = gitObjectHash('blob', content);
+          hash = gitObjectHash('blob', normalizedGitBlob(content));
           files.push({ path: relative ? `${relative}/${name}` : name, content });
         }
         members.push({ name, mode, hash });
@@ -139,6 +158,32 @@ async function provenanceFor(skill, lock, home, canonicalHome) {
     return classifyProvenance(skill, lock, home, canonical, canonicalHome, hash);
   } catch {
     return classifyProvenance(skill);
+  }
+}
+
+// Resolve the exact upstream target from the validated CLI lock record. The
+// public provenance only carries display fields; the owner/repo, Skill path
+// and locked tree hash stay server-side and are re-verified for every check.
+async function githubUpdateTargetFor(skill, lock, home, canonicalHome) {
+  if (skill.source !== 'user-agents' || typeof skill.path !== 'string') return null;
+  if (!installedRecordFor(skill, lock, home, skill.path, home)) return null;
+  try {
+    const canonical = await realpath(skill.path);
+    if (!installedRecordFor(skill, lock, home, canonical, canonicalHome)) return null;
+    const record = lock.skills[skill.name];
+    if (!record || record.sourceType !== 'github') return null;
+    const [owner, repo] = record.source.split('/');
+    const folder = posix.dirname(record.skillPath);
+    const hashes = await hashSkillTree(dirname(skill.path));
+    return {
+      owner,
+      repo,
+      directory: folder === '.' ? '' : folder,
+      lockHash: record.skillFolderHash,
+      localHash: hashes?.git ?? null,
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -232,7 +277,7 @@ function sendError(res, error) {
   });
 }
 
-export function apply(ctx, { summaryFile, tagsFile = defaultTagsFile(), marksFile = defaultLegacyMarksFile() } = {}) {
+export function apply(ctx, { summaryFile, tagsFile = defaultTagsFile(), marksFile = defaultLegacyMarksFile(), updateFetch, updateTimeoutMs } = {}) {
   const dispose = ctx.webServer.register({
     kind: 'exact', path: '/skill-catalog/api',
     async handler(req, res, peer) {
@@ -326,5 +371,46 @@ export function apply(ctx, { summaryFile, tagsFile = defaultTagsFile(), marksFil
       }
     }
   });
-  ctx.effect(() => () => { disposeSummaries(); disposeTags(); dispose(); }, 'skill-catalog routes');
+  const disposeUpdateCheck = ctx.webServer.register({
+    kind: 'exact', path: '/skill-catalog/api/update-check',
+    async handler(req, res, peer) {
+      const admission = admitRequest(ctx, req, peer);
+      if ('rejection' in admission) { res.writeHead(admission.rejection); res.end(); return; }
+      if (admission.peer.principal.kind !== 'owner') { res.writeHead(403); res.end(); return; }
+      if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); res.end(); return; }
+      if (req.headers['x-skill-catalog-request'] !== 'update-check') { res.writeHead(403); res.end(); return; }
+      const controller = new AbortController();
+      const abortOnClose = () => { if (!res.writableEnded) controller.abort(); };
+      res.on?.('close', abortOnClose);
+      try {
+        const url = new URL(req.url, 'http://localhost');
+        const sessionId = url.searchParams.get('sessionId');
+        const identity = url.searchParams.get('identity');
+        if (typeof identity !== 'string' || !identity || identity.length > 2048) throw httpError(400, 'Invalid skill identity', 'update-invalid');
+        const options = await resolveView(ctx, sessionId);
+        const snapshot = await ctx.skills.snapshot(options);
+        const skill = snapshot.skills.find(item => identityFor(item) === identity);
+        if (!skill) throw httpError(404, 'Skill not found', 'update-not-found');
+        const home = agentsHome();
+        const [lock, canonicalHome] = await Promise.all([
+          readInstallLock(home),
+          realpath(home).catch(() => null),
+        ]);
+        const target = await githubUpdateTargetFor(skill, lock, home, canonicalHome);
+        if (!target) throw httpError(400, 'Skill is not a verified GitHub installation', 'update-unsupported');
+        const data = await checkGithubUpdate(target, {
+          ...(updateFetch ? { fetchImpl: updateFetch } : {}),
+          ...(Number.isFinite(updateTimeoutMs) && updateTimeoutMs > 0 ? { timeoutMs: updateTimeoutMs } : {}),
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || res.writableEnded) return;
+        sendJson(res, 200, data);
+      } catch (error) {
+        if (!controller.signal.aborted && !res.writableEnded) sendError(res, error);
+      } finally {
+        res.off?.('close', abortOnClose);
+      }
+    }
+  });
+  ctx.effect(() => () => { disposeUpdateCheck(); disposeSummaries(); disposeTags(); dispose(); }, 'skill-catalog routes');
 }
