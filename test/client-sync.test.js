@@ -113,7 +113,8 @@ test('tags are server-backed, and the UI exposes colored multi-tag editing and m
   assert.match(code, /\/skill-catalog\/api\/tags\?/);
   assert.match(code, /x-skill-catalog-request': 'tag'/);
   for (const color of api.TAG_COLORS) assert.match(code, new RegExp(`\\.sc-tag-${color}\\{--tag-c:`));
-  assert.match(code, /btn\(t\.manageTags, openTagManager,/);
+  assert.match(code, /h\(FilterBar, \{ tags: currentTags, activeFilter, disabled:/);
+  assert.match(code, /onManage: openTagManager/);
   assert.match(code, /matchesTagFilter\(skill, activeFilter, currentTags\)/);
   assert.match(code, /tagNames?|skillTags\.map\(tag => tag\.name\)/);
   const render = code.slice(code.indexOf('skills.map(skill => {'), code.indexOf('const css = `'));
@@ -129,6 +130,51 @@ test('tags are server-backed, and the UI exposes colored multi-tag editing and m
   assert.match(render, /safeInstallUrl\(install\?\.url\)/);
   assert.match(code, /t\.deleteTagWarning/);
   assert.match(code, /sendTagMutation\('update'/);
+});
+
+test('tag filter bar wraps, sorts by usage, folds after two rows, and protects preset tags from deletion', () => {
+  assert.equal(typeof api?.isProtectedTag, 'function');
+  assert.equal(typeof api?.fitFilterTags, 'function');
+  assert.equal(api.isProtectedTag({ id: 'self', name: '自建' }), true);
+  assert.equal(api.isProtectedTag({ id: 'third-party', name: '第三方' }), true);
+  assert.equal(api.isProtectedTag({ id: 'builtin', name: '内置', builtin: true }), true);
+  assert.equal(api.isProtectedTag({ id: 'custom', name: '自建' }), false);
+  assert.equal(api.isProtectedTag(null), false);
+
+  const tags = [
+    { id: 'self', name: '自建', usageCount: 0 },
+    { id: 'a', name: 'A', usageCount: 3 },
+    { id: 'b', name: 'B', usageCount: 5 },
+    { id: 'c', name: 'C', usageCount: 3 },
+    { id: 'd', name: 'D', usageCount: 1 },
+  ];
+  assert.deepEqual(api.sortTagsByUsage(tags).map(tag => tag.id), ['b', 'a', 'c', 'd', 'self']);
+  const original = tags.map(tag => tag.id);
+  assert.deepEqual(tags.map(tag => tag.id), original);
+
+  assert.equal(api.wrappedRowCount([30, 30, 30], 100, 5), 1);
+  assert.equal(api.wrappedRowCount([30, 30, 30], 99, 5), 2);
+  const fits = { leadingWidths: [20, 20], tagWidths: [50, 50], trailingWidths: [40], toggleWidth: 60, gap: 5, maxRows: 2 };
+  assert.deepEqual(plain(api.fitFilterTags({ ...fits, maxWidth: 210 })), { overflow: false, visibleCount: 2 });
+  assert.deepEqual(plain(api.fitFilterTags({ ...fits, tagWidths: [50, 50, 50, 50, 50], maxWidth: 180 })), { overflow: true, visibleCount: 3 });
+  assert.deepEqual(plain(api.fitFilterTags({ ...fits, tagWidths: [50], leadingWidths: [100, 100], maxWidth: 180 })), { overflow: true, visibleCount: 0 });
+
+  const css = code.slice(code.indexOf('const css = `'), code.indexOf('if (typeof document'));
+  assert.doesNotMatch(code, /\.sc-filters\{[^}]*overflow-x:auto/);
+  assert.match(css, /\.sc-filters\{[^}]*flex-wrap:wrap/);
+  assert.match(code, /onChoose\('untagged'\)/);
+  assert.match(code, /sortTagsByUsage\(tags\)/);
+  assert.match(code, /fitFilterTags\(\{ leadingWidths:/);
+  assert.match(code, /ResizeObserver/);
+  assert.match(code, /activeTagHidden/);
+  assert.match(code, /t\.showAllTags\.replace\('\{count\}'/);
+
+  const manager = code.slice(code.indexOf('currentTags.map(tag => {'), code.indexOf('const css = `'));
+  assert.match(manager, /const protectedTag = isProtectedTag\(tag\)/);
+  assert.match(manager, /const confirming = confirmDeleteId === tag\.id && !protectedTag/);
+  assert.match(manager, /!protectedTag && btn\(t\.deleteTag/);
+  assert.match(manager, /tag\.builtin === true \? t\.builtinLocked : t\.presetLocked/);
+  assert.match(code, /if \(!tag \|\| isProtectedTag\(tag\) \|\| tagBusy/);
 });
 
 test('summary completion is an explicit same-origin POST for the current session', async () => {

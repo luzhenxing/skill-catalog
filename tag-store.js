@@ -10,6 +10,7 @@ const MAX_TAGS_PER_SKILL = 100;
 const MAX_IDENTITY_LENGTH = 16384;
 const MAX_TAG_NAME_LENGTH = 12;
 const BUILTIN_TAG_ID = 'builtin';
+const PRESET_TAG_IDS = new Set(['self', 'third-party']);
 const RESERVED_TAG_IDS = new Set(['all', 'untagged', BUILTIN_TAG_ID]);
 const TAG_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
@@ -306,6 +307,7 @@ export async function deleteTag(id, file = defaultTagsFile(), legacyMarksFile = 
     const target = state.tags.find(tag => tag.id === id);
     if (!target) throw invalid('Tag not found', 404, 'tag-not-found');
     if (target.builtin) throw invalid('The built-in tag cannot be deleted', 400, 'builtin-tag');
+    if (PRESET_TAG_IDS.has(target.id)) throw invalid('Preset tags cannot be deleted', 400, 'preset-tag');
     const assignments = {};
     for (const [key, ids] of Object.entries(state.assignments)) {
       const remaining = ids.filter(tagId => tagId !== id);

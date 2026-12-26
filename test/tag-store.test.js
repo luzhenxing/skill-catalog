@@ -163,6 +163,13 @@ test('invalid names, duplicate names, bad colors, unknown tags and built-in prot
 
     await assert.rejects(() => updateTag('builtin', { name: '改名', color: 'pink' }, file, legacy), error => error.code === 'builtin-tag');
     await assert.rejects(() => deleteTag('builtin', file, legacy), error => error.code === 'builtin-tag');
+    for (const id of ['self', 'third-party']) {
+      await assert.rejects(() => deleteTag(id, file, legacy), error => error.code === 'preset-tag');
+    }
+    const renamedPreset = await updateTag('self', { name: '我的', color: 'teal' }, file, legacy);
+    assert.equal(renamedPreset.tags.find(tag => tag.id === 'self').name, '我的');
+    assert.equal(renamedPreset.tags.find(tag => tag.id === 'self').color, 'teal');
+    assert.ok(renamedPreset.tags.find(tag => tag.id === 'third-party'));
     const recolored = await updateTag('builtin', { name: '内置', color: 'pink' }, file, legacy);
     assert.deepEqual(recolored.tags.find(tag => tag.id === 'builtin'), { id: 'builtin', name: '内置', color: 'pink', builtin: true });
     const reloaded = await readTags(file, legacy);

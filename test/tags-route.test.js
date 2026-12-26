@@ -196,6 +196,27 @@ test('route lets the built-in tag be recolored but never renamed or deleted', as
   });
 });
 
+test('route keeps self and third-party presets while allowing rename and recolor', async () => {
+  await withServices(async ({ route, tagsFile }) => {
+    for (const id of ['self', 'third-party']) {
+      const removed = await send(route, { action: 'delete', params: { tagId: id } });
+      assert.equal(removed.res.statusCode, 400);
+      assert.equal(removed.body.code, 'preset-tag');
+    }
+    const renamed = await send(route, { action: 'update', params: { tagId: 'self', name: '我的', color: 'teal' } });
+    assert.equal(renamed.res.statusCode, 200);
+    assert.equal(renamed.body.tags.find(tag => tag.id === 'self').name, '我的');
+    assert.equal(renamed.body.tags.find(tag => tag.id === 'self').color, 'teal');
+    const third = await send(route, { action: 'update', params: { tagId: 'third-party', name: '社区', color: 'purple' } });
+    assert.equal(third.res.statusCode, 200);
+    assert.equal(third.body.tags.find(tag => tag.id === 'third-party').name, '社区');
+    assert.equal(third.body.tags.find(tag => tag.id === 'third-party').color, 'purple');
+    const saved = JSON.parse(await readFile(tagsFile, 'utf8'));
+    assert.deepEqual(saved.tags.map(tag => tag.id).slice(0, 2), ['self', 'third-party']);
+    assert.equal(saved.tags.find(tag => tag.id === 'third-party').name, '社区');
+  });
+});
+
 test('first catalog read migrates legacy marks without touching them, and a fresh start needs no mark data', async () => {
   const old = { version: 1, marks: { [identityFor(demo)]: 'self', [identityFor(bundled)]: 'third-party' } };
   await withServices(async ({ tagsFile, marksFile, listRoute }) => {

@@ -153,7 +153,7 @@ window.__ModuleLoader__.load({
         installedFrom: '安装来源：', installedAt: '安装时间：', modifiedAfterInstall: '安装后已修改',
         completeSummaries: '补完说明', stopSummarizing: '停止', summarizing: '正在调用大模型补全说明…', summaryProgress: '已补全 {completed} 项，正在继续处理剩余 {remaining} 项…', summaryDone: '已补全 {completed} 项说明。', summaryUpToDate: '所有 Skill 都已有说明。', summaryCancelled: '已停止补全，本次完成 {completed} 项，剩余 {remaining} 项。', summaryStopped: '本次补全 {completed} 项，剩余 {remaining} 项未完成，可稍后重试。', summaryFailed: '“{name}”生成失败；本次已补全 {completed} 项，剩余 {remaining} 项，可稍后重试。', summaryError: '补全说明失败，请稍后重试。', summaryNoModel: '当前会话没有可用模型，无法补全说明。', summaryConflicts: '另有 {count} 个同名但原文不同的 Skill；说明 JSON 按名称保存，因此未自动补全。',
         addTag: '＋ 标签', tagPanelFor: '为 {name} 选择标签', tagPanelHint: '勾选即保存，可多选；新建的标签会自动贴给当前 Skill。', tagsSaved: '标签已保存', tagCreated: '标签已创建', tagUpdated: '标签已更新', tagDeleted: '标签已删除', tagSaveError: '标签保存失败，请重试。', tagNameInvalid: '标签名称需为 1–12 个字。', tagDuplicate: '已有同名标签。',
-        newTagName: '新标签名称', createTag: '新建并贴上', tagColor: '标签颜色', managerNewTag: '新建标签', managerNewTagHint: '新标签只加入标签库，不会自动贴给任何 Skill；可在卡片上按需添加。', createGlobalTag: '新建标签', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
+        newTagName: '新标签名称', createTag: '新建并贴上', tagColor: '标签颜色', managerNewTag: '新建标签', managerNewTagHint: '新标签只加入标签库，不会自动贴给任何 Skill；可在卡片上按需添加。', createGlobalTag: '新建标签', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', presetLocked: '预置标签：不可删除，可改名或换色', filterGroupLabel: '按标签筛选', showAllTags: '展开全部（{count}）', showAllTagsAria: '展开全部标签，共 {count} 个', collapseTags: '收起标签', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
       },
       en: {
         title: 'Skills', subtitle: 'Available in this session · organize your skills with tags', close: 'Close skill list',
@@ -169,7 +169,7 @@ window.__ModuleLoader__.load({
         installedFrom: 'Installed from: ', installedAt: 'Installed: ', modifiedAfterInstall: 'Modified after install',
         completeSummaries: 'Complete descriptions', stopSummarizing: 'Stop', summarizing: 'Asking the model for descriptions…', summaryProgress: 'Completed {completed}; continuing with {remaining} remaining…', summaryDone: 'Completed {completed} descriptions.', summaryUpToDate: 'Every skill already has a description.', summaryCancelled: 'Stopped after completing {completed}; {remaining} remain.', summaryStopped: 'Completed {completed}; {remaining} remain. Try again later.', summaryFailed: '“{name}” failed; completed {completed} and {remaining} remain. Try again later.', summaryError: 'Could not complete descriptions. Try again later.', summaryNoModel: 'No model is available for this session.', summaryConflicts: '{count} same-name skill(s) have different source text and were not auto-filled because the JSON is keyed by name.',
         addTag: '＋ Tag', tagPanelFor: 'Choose tags for {name}', tagPanelHint: 'Selections save immediately. New tags are applied to this skill.', tagsSaved: 'Tags saved', tagCreated: 'Tag created', tagUpdated: 'Tag updated', tagDeleted: 'Tag deleted', tagSaveError: 'Could not save tags. Try again.', tagNameInvalid: 'Tag names must be 1–12 characters.', tagDuplicate: 'A tag with this name already exists.',
-        newTagName: 'New tag name', createTag: 'Create and apply', tagColor: 'Tag color', managerNewTag: 'New tag', managerNewTagHint: 'New tags are added to the library only. Apply them from a skill card when needed.', createGlobalTag: 'Create tag', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
+        newTagName: 'New tag name', createTag: 'Create and apply', tagColor: 'Tag color', managerNewTag: 'New tag', managerNewTagHint: 'New tags are added to the library only. Apply them from a skill card when needed.', createGlobalTag: 'Create tag', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', presetLocked: 'Preset tag: cannot be deleted; you can rename or recolor it', filterGroupLabel: 'Filter by tag', showAllTags: 'Show all ({count})', showAllTagsAria: 'Show all {count} tags', collapseTags: 'Collapse tags', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
       },
     };
     const safeTagName = value => {
@@ -179,6 +179,33 @@ window.__ModuleLoader__.load({
       return length >= 1 && length <= 12 && !/[\u0000-\u001f\u007f]/.test(name) ? name : '';
     };
     const validTagCatalog = data => !!data && Array.isArray(data.skills) && Array.isArray(data.tags);
+    const PRESET_TAG_IDS = new Set(['self', 'third-party']);
+    const isProtectedTag = tag => !!tag && (tag.builtin === true || PRESET_TAG_IDS.has(tag.id));
+    const sortTagsByUsage = tags => (Array.isArray(tags) ? tags : []).map((tag, index) => ({
+      tag,
+      index,
+      usage: Number.isSafeInteger(tag?.usageCount) && tag.usageCount > 0 ? tag.usageCount : 0,
+    })).sort((a, b) => b.usage - a.usage || a.index - b.index).map(item => item.tag);
+    const wrappedRowCount = (widths, maxWidth, gap) => {
+      let rows = 0;
+      let used = 0;
+      for (const width of widths) {
+        if (!(width > 0)) continue;
+        if (rows === 0) { rows = 1; used = width; continue; }
+        if (used > 0 && used + gap + width > maxWidth + 0.5) { rows++; used = width; }
+        else used = used > 0 ? used + gap + width : width;
+      }
+      return rows;
+    };
+    const fitFilterTags = ({ leadingWidths = [], tagWidths = [], trailingWidths = [], toggleWidth = 0, maxWidth, gap = 6, maxRows = 2 }) => {
+      if (!(maxWidth > 0) || !tagWidths.length) return { overflow: false, visibleCount: tagWidths.length };
+      if (wrappedRowCount([...leadingWidths, ...tagWidths, ...trailingWidths], maxWidth, gap) <= maxRows) return { overflow: false, visibleCount: tagWidths.length };
+      for (let visible = tagWidths.length - 1; visible >= 0; visible--) {
+        const rows = wrappedRowCount([...leadingWidths, ...tagWidths.slice(0, visible), toggleWidth, ...trailingWidths], maxWidth, gap);
+        if (rows <= maxRows) return { overflow: true, visibleCount: visible };
+      }
+      return { overflow: true, visibleCount: 0 };
+    };
     const tagsForSkill = (skill, tags) => {
       const ids = Array.isArray(skill?.tagIds) ? skill.tagIds : [];
       return (Array.isArray(tags) ? tags : []).filter(tag => ids.includes(tag.id));
@@ -221,7 +248,7 @@ window.__ModuleLoader__.load({
         return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
       } catch { return ''; }
     };
-    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, TAG_COLORS });
+    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, isProtectedTag, sortTagsByUsage, wrappedRowCount, fitFilterTags, TAG_COLORS });
     function Icon() {
       // Lucide book-open-check v1.69.0 (ISC); see README for source and license notice.
       return h('svg', { viewBox: '0 0 24 24', width: 17, height: 17, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
@@ -240,6 +267,58 @@ window.__ModuleLoader__.load({
       return h('button', { type: 'button', className: 'sc-trigger' + (state?.sessionId === sessionId ? ' sc-trigger-on' : ''),
         title: '当前会话的 Skill', 'aria-label': '打开当前会话 Skill 列表', 'aria-expanded': state?.sessionId === sessionId,
         onClick: () => publish(state?.sessionId === sessionId ? null : { sessionId, inputActions, input }) }, h(Icon), h('span', null, 'Skills'));
+    }
+    function FilterBar({ tags, activeFilter, disabled, language, t, onChoose, onManage }) {
+      const sortedTags = sortTagsByUsage(tags);
+      const [expanded, setExpanded] = React.useState(false);
+      const [fit, setFit] = React.useState({ overflow: false, visibleCount: sortedTags.length });
+      const barRef = React.useRef(null);
+      const probeRef = React.useRef(null);
+      const signature = language + '|' + sortedTags.map(tag => [tag.id, tag.name, tag.usageCount, tag.color].join(':')).join('|') + '|' + t.all + '|' + t.untagged + '|' + t.manageTags + '|' + t.showAllTags;
+      React.useLayoutEffect(() => {
+        const bar = barRef.current;
+        const probe = probeRef.current;
+        if (!bar || !probe) return;
+        function measure() {
+          const maxWidth = bar.clientWidth;
+          if (!maxWidth) return;
+          const widths = [...probe.querySelectorAll('button')].map(button => button.getBoundingClientRect().width);
+          const tagWidths = widths.slice(2, 2 + sortedTags.length);
+          const toggleWidth = widths[2 + sortedTags.length];
+          const manageWidth = widths[3 + sortedTags.length];
+          const gap = parseFloat(getComputedStyle(bar).columnGap || '') || 6;
+          const next = fitFilterTags({ leadingWidths: widths.slice(0, 2), tagWidths, trailingWidths: [manageWidth], toggleWidth, maxWidth, gap, maxRows: 2 });
+          setFit(prev => prev.overflow === next.overflow && prev.visibleCount === next.visibleCount ? prev : next);
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          const observer = new ResizeObserver(measure);
+          observer.observe(bar);
+          return () => observer.disconnect();
+        }
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+      }, [signature]);
+      const activeTagHidden = fit.overflow && activeFilter !== 'all' && activeFilter !== 'untagged'
+        && !sortedTags.slice(0, fit.visibleCount).some(tag => tag.id === activeFilter);
+      const showingAll = expanded || activeTagHidden || !fit.overflow;
+      const visibleTags = showingAll ? sortedTags : sortedTags.slice(0, fit.visibleCount);
+      const showToggle = fit.overflow && !activeTagHidden;
+      const showAllLabel = t.showAllTags.replace('{count}', String(sortedTags.length));
+      const filterButton = (label, click, className = 'sc-filter', extra = {}) => h('button', { type: 'button', className, onClick: click, ...extra }, label);
+      return h('div', { className: 'sc-filter-row' },
+        h('div', { className: 'sc-filters', ref: barRef, role: 'group', 'aria-label': t.filterGroupLabel },
+          filterButton(t.all, () => onChoose('all'), 'sc-filter' + (activeFilter === 'all' ? ' sc-selected' : ''), { 'aria-pressed': activeFilter === 'all' }),
+          filterButton(t.untagged, () => onChoose('untagged'), 'sc-filter' + (activeFilter === 'untagged' ? ' sc-selected' : ''), { 'aria-pressed': activeFilter === 'untagged' }),
+          visibleTags.map(tag => filterButton(tag.name, () => onChoose(tag.id), 'sc-filter sc-filter-tag sc-tag-' + tag.color + (activeFilter === tag.id ? ' sc-selected' : ''), { key: tag.id, 'aria-pressed': activeFilter === tag.id })),
+          showToggle && filterButton(expanded ? t.collapseTags : showAllLabel, () => setExpanded(value => !value), 'sc-filter sc-filter-toggle', { 'aria-expanded': expanded, title: t.showAllTagsAria.replace('{count}', String(sortedTags.length)) }),
+          filterButton(t.manageTags, onManage, 'sc-filter sc-manage-tags', { disabled, 'aria-haspopup': 'dialog' })),
+        h('div', { className: 'sc-filters sc-filters-measure', ref: probeRef, 'aria-hidden': true },
+          h('button', { type: 'button', className: 'sc-filter', tabIndex: -1 }, t.all),
+          h('button', { type: 'button', className: 'sc-filter', tabIndex: -1 }, t.untagged),
+          sortedTags.map(tag => h('button', { type: 'button', className: 'sc-filter sc-filter-tag sc-tag-' + tag.color, tabIndex: -1, key: 'probe-' + tag.id }, tag.name)),
+          h('button', { type: 'button', className: 'sc-filter sc-filter-toggle', tabIndex: -1 }, showAllLabel),
+          h('button', { type: 'button', className: 'sc-filter sc-manage-tags', tabIndex: -1 }, t.manageTags)));
     }
     async function getJson(sessionId, name, signal, fetcher = fetch) {
       const url = '/skill-catalog/api?sessionId=' + encodeURIComponent(sessionId) + (name ? '&detail=' + encodeURIComponent(name) : '');
@@ -441,7 +520,7 @@ window.__ModuleLoader__.load({
         }
       }
       async function deleteManagedTag(tag) {
-        if (!tag || tag.builtin || tagBusy || tagInFlight.current) return;
+        if (!tag || isProtectedTag(tag) || tagBusy || tagInFlight.current) return;
         const data = await sendTagMutation('delete', { tagId: tag.id }, t.tagDeleted);
         if (data) {
           setConfirmDeleteId(null);
@@ -533,12 +612,7 @@ window.__ModuleLoader__.load({
               btn('×', () => publish(null), 'sc-close', { 'aria-label': t.close }))),
           h('div', { className: 'sc-controls' },
             h('input', { className: 'sc-search', type: 'search', placeholder: t.search, value: search, onChange: e => setSearch(e.target.value), 'aria-label': t.search }),
-            h('div', { className: 'sc-filter-row' },
-              h('div', { className: 'sc-filters' },
-                btn(t.all, () => setFilter('all'), 'sc-filter' + (activeFilter === 'all' ? ' sc-selected' : ''), { 'aria-pressed': activeFilter === 'all' }),
-                currentTags.map(tag => btn(tag.name, () => chooseFilter(tag.id), 'sc-filter sc-filter-tag sc-tag-' + tag.color + (activeFilter === tag.id ? ' sc-selected' : ''), { key: tag.id, 'aria-pressed': activeFilter === tag.id })),
-                btn(t.untagged, () => chooseFilter('untagged'), 'sc-filter' + (activeFilter === 'untagged' ? ' sc-selected' : ''), { 'aria-pressed': activeFilter === 'untagged' })),
-              btn(t.manageTags, openTagManager, 'sc-filter sc-manage-tags', { disabled: !currentCatalog || loading || tagBusy, 'aria-haspopup': 'dialog' }))),
+            h(FilterBar, { tags: currentTags, activeFilter, disabled: !currentCatalog || loading || tagBusy, language, t, onChoose: chooseFilter, onManage: openTagManager })),
           h('div', { className: 'sc-results' },
             h('div', { className: 'sc-count' }, h('span', null, loading ? t.loading : language === 'zh' ? `共 ${skills.length} 个 Skill` : `${skills.length} skills`), h('div', { className: 'sc-count-actions' },
               btn(summaryLabel, () => summarizeMissing(), 'sc-text-button', { disabled: !currentCatalog || !currentCatalog.complete || loading || !Number.isSafeInteger(summaryPending) || summaryPending <= 0 || summaryBusy || tagBusy }),
@@ -613,7 +687,8 @@ window.__ModuleLoader__.load({
                 btn(t.createGlobalTag, createManagedTag, 'sc-tag-create-button', { disabled: tagBusy || !safeTagName(managerNewTag.name) }))),
             h('div', { className: 'sc-manager-list' }, currentTags.map(tag => {
               const edit = managerEdits[tag.id] || { name: tag.name, color: tag.color };
-              const confirming = confirmDeleteId === tag.id;
+              const protectedTag = isProtectedTag(tag);
+              const confirming = confirmDeleteId === tag.id && !protectedTag;
               const usage = Number.isSafeInteger(tag.usageCount) ? tag.usageCount : 0;
               const dirty = (!tag.builtin && (edit.name !== tag.name || edit.color !== tag.color)) || (tag.builtin === true && edit.color !== tag.color);
               const setEdit = change => setManagerEdits(prev => ({ ...prev, [tag.id]: { ...(prev[tag.id] || edit), ...change } }));
@@ -622,11 +697,11 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'sc-manager-top' },
                   h('input', { className: 'sc-manager-name', type: 'text', maxLength: 12, readOnly: tag.builtin === true, value: tag.builtin ? tag.name : edit.name, disabled: tagBusy, 'aria-label': `${t.tagNameLabel} · ${tag.name}`, onChange: e => setEdit({ name: e.target.value }) }),
                   tagPill({ ...tag, name: previewName, color: TAG_COLORS.includes(edit.color) ? edit.color : tag.color })),
-                h('div', { className: 'sc-manager-meta' }, h('span', null, t.tagUsage.replace('{count}', String(usage))), tag.builtin === true && h('span', { className: 'sc-manager-lock' }, t.builtinLocked)),
+                h('div', { className: 'sc-manager-meta' }, h('span', null, t.tagUsage.replace('{count}', String(usage))), protectedTag && h('span', { className: 'sc-manager-lock' }, tag.builtin === true ? t.builtinLocked : t.presetLocked)),
                 h('div', { className: 'sc-swatches', role: 'radiogroup', 'aria-label': `${t.tagColor} · ${tag.name}` }, TAG_COLORS.map(color => h('button', { key: color, type: 'button', role: 'radio', 'aria-checked': edit.color === color, 'aria-label': colorLabels[language][color], title: colorLabels[language][color], disabled: tagBusy, className: 'sc-swatch sc-swatch-' + color + (edit.color === color ? ' sc-swatch-active' : ''), onClick: () => setEdit({ color }) }))),
                 h('div', { className: 'sc-manager-actions' },
                   btn(t.saveTag, () => updateManagedTag(tag), 'sc-tag-save', { disabled: tagBusy || !dirty || (!tag.builtin && !safeTagName(edit.name)) }),
-                  !tag.builtin && btn(t.deleteTag, () => setConfirmDeleteId(confirming ? null : tag.id), 'sc-tag-delete' + (confirming ? ' sc-tag-delete-on' : ''), { disabled: tagBusy, 'aria-expanded': confirming })),
+                  !protectedTag && btn(t.deleteTag, () => setConfirmDeleteId(confirming ? null : tag.id), 'sc-tag-delete' + (confirming ? ' sc-tag-delete-on' : ''), { disabled: tagBusy, 'aria-expanded': confirming })),
                 confirming && h('div', { className: 'sc-delete-confirm', role: 'alertdialog', 'aria-label': t.deleteTagTitle.replace('{name}', tag.name) },
                   h('p', { className: 'sc-delete-title' }, t.deleteTagTitle.replace('{name}', tag.name)),
                   h('p', { className: 'sc-delete-warning' }, t.deleteTagWarning.replace('{count}', String(usage))),
@@ -639,7 +714,7 @@ window.__ModuleLoader__.load({
 .sc-trigger{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:30px;height:30px;box-sizing:border-box;padding:0 8px;white-space:nowrap;font:inherit;font-size:13px;color:var(--dsw-alias-label-secondary);border:0;border-radius:8px;background:transparent;cursor:pointer}.sc-trigger svg{flex:none}.sc-trigger:hover,.sc-trigger-on{color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
 .sc-layer{position:fixed;inset:0;z-index:1200;pointer-events:none;font-family:inherit;color:var(--dsw-alias-label-primary)}.sc-backdrop{position:absolute;inset:0;pointer-events:auto;background:rgba(18,23,35,.16)}.sc-drawer{position:absolute;right:0;top:0;bottom:0;width:min(480px,100vw);pointer-events:auto;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border-left:1px solid var(--dsw-alias-border-l1);box-shadow:-18px 0 48px rgba(15,20,35,.16)}
 .sc-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:56px 28px 22px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-header>div:first-child{min-width:0}.sc-eyebrow{color:var(--dsw-alias-brand-primary);font-size:12px;font-weight:700;letter-spacing:.17em}.sc-header h2{font-size:27px;font-weight:650;letter-spacing:-.035em;margin:9px 0 6px}.sc-header p{font-size:13px;color:var(--dsw-alias-label-secondary);margin:0}.sc-header-actions{display:flex;align-items:flex-start;gap:10px;flex-shrink:0}.sc-language{display:flex;gap:2px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2)}.sc-language-button{padding:5px 7px;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}.sc-language-active{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-brand-primary);font-weight:650}.sc-trigger:focus-visible,.sc-language-button:focus-visible,.sc-filter:focus-visible,.sc-text-button:focus-visible,.sc-close:focus-visible,.sc-use:focus-visible,.sc-select:focus-visible,.sc-search:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.sc-close{border:0;background:transparent;color:var(--dsw-alias-label-secondary);font-size:26px;cursor:pointer;padding:0 4px}
-.sc-controls{padding:18px 24px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-search{box-sizing:border-box;width:100%;height:38px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary);border-radius:9px;padding:0 12px;font:inherit;font-size:14px;outline:none}.sc-search:focus,.sc-select:focus{border-color:var(--dsw-alias-brand-primary)}.sc-filter-row{display:flex;align-items:center;gap:6px;padding-top:13px}.sc-filters{display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l2) transparent}.sc-filters::-webkit-scrollbar{height:4px}.sc-filters::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l2);border-radius:2px}.sc-filters::-webkit-scrollbar-track{background:transparent}.sc-filter{flex-shrink:0;padding:6px 10px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}.sc-selected{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
+.sc-controls{padding:18px 24px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-search{box-sizing:border-box;width:100%;height:38px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary);border-radius:9px;padding:0 12px;font:inherit;font-size:14px;outline:none}.sc-search:focus,.sc-select:focus{border-color:var(--dsw-alias-brand-primary)}.sc-filter-row{position:relative;padding-top:13px}.sc-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}.sc-filters-measure{position:absolute;left:0;top:0;width:100%;height:0;overflow:visible;visibility:hidden;pointer-events:none}.sc-filter{flex:0 0 auto;white-space:nowrap;padding:6px 10px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}.sc-selected{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
 .sc-results{flex:1;overflow-y:auto;padding:18px 24px 32px}.sc-count{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--dsw-alias-label-secondary);font-size:13px;margin-bottom:14px}.sc-count-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px}.sc-text-button{border:0;background:none;color:var(--dsw-alias-brand-primary);font:inherit;font-size:13px;cursor:pointer}.sc-text-button:disabled{opacity:.48;cursor:default}.sc-install{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-secondary)}.sc-install a{color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.sc-install small{font-size:11px}.sc-modified{padding:2px 6px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary);font-weight:600}.sc-select:disabled{opacity:.6;cursor:default}.sc-alert,.sc-notice{padding:10px 12px;border-radius:8px;font-size:13px;background:var(--dsw-alias-bg-layer-2)}.sc-alert{color:var(--dsw-alias-state-error-primary)}.sc-notice{color:var(--dsw-alias-brand-primary)}.sc-empty{text-align:center;color:var(--dsw-alias-label-secondary);padding:65px 10px;font-size:14px}
 .sc-draft-skills{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0 14px}.sc-draft-skill{display:inline-flex;align-items:center;gap:7px;padding:4px 6px 4px 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary);font-size:13px}.sc-cancel{border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font:inherit;font-size:12px;padding:2px 4px;border-radius:4px}.sc-cancel:hover{color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-1)}.sc-cancel:focus-visible{outline:2px solid var(--dsw-alias-brand-primary)}.sc-use:disabled{opacity:.6;cursor:default}.sc-card{border:1px solid var(--dsw-alias-border-l1);border-radius:13px;padding:16px;margin-bottom:10px;background:var(--dsw-alias-bg-base)}.sc-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.sc-name{font-size:17px;font-weight:650;overflow-wrap:anywhere}.sc-origin{margin-top:7px;font-size:12px;color:var(--dsw-alias-label-secondary)}.sc-badge{padding:2px 6px;border-radius:4px;background:var(--dsw-alias-bg-layer-2)}.sc-bundled{color:var(--dsw-alias-brand-primary)}.sc-description{font-size:15px;line-height:1.55;margin:10px 0 8px}.sc-language-note{display:inline-block;margin:12px 0 0;padding:3px 7px;border-radius:5px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px}.sc-evidence,.sc-original-note{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.5}.sc-evidence{margin:8px 0;overflow-wrap:anywhere}.sc-original-note{margin:5px 0}.sc-when{color:var(--dsw-alias-label-secondary);font-size:13px;line-height:1.5;margin:0 0 10px}.sc-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;gap:10px}.sc-use{background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);border:0;border-radius:7px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.sc-unavailable{color:var(--dsw-alias-label-secondary);font-size:12px}.sc-select{max-width:160px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-radius:7px;padding:6px;font:inherit;font-size:12px}.sc-detail{margin-top:14px;padding-top:13px;border-top:1px solid var(--dsw-alias-border-l1);font-size:13px;line-height:1.6}.sc-detail-label{font-weight:650;color:var(--dsw-alias-brand-primary);margin-top:10px}.sc-detail pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px;background:var(--dsw-alias-bg-layer-2);padding:12px;border-radius:7px}.sc-footer{padding:12px 25px;border-top:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5}
 @media(max-width:440px){.sc-header{padding:56px 16px 16px;flex-wrap:wrap}.sc-header-actions{margin-left:auto}.sc-controls{padding:14px 16px}.sc-results{padding:14px 16px 24px}.sc-footer{padding:10px 16px}}
