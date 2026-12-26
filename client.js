@@ -155,8 +155,8 @@ window.__ModuleLoader__.load({
         unsafe: '草稿或选中状态已变化，无法安全定位这个 Skill；请在输入框手动编辑。', changed: '草稿正在发送或已变化，请重试；原有内容没有被覆盖。',
         installedFrom: '安装来源：', installedAt: '安装时间：', modifiedAfterInstall: '安装后已修改',
         completeSummaries: '补完说明', stopSummarizing: '停止', summarizing: '正在调用大模型补全说明…', summaryProgress: '已补全 {completed} 项，正在继续处理剩余 {remaining} 项…', summaryDone: '已补全 {completed} 项说明。', summaryUpToDate: '所有 Skill 都已有说明。', summaryCancelled: '已停止补全，本次完成 {completed} 项，剩余 {remaining} 项。', summaryStopped: '本次补全 {completed} 项，剩余 {remaining} 项未完成，可稍后重试。', summaryFailed: '“{name}”生成失败；本次已补全 {completed} 项，剩余 {remaining} 项，可稍后重试。', summaryError: '补全说明失败，请稍后重试。', summaryNoModel: '当前会话没有可用模型，无法补全说明。', summaryConflicts: '另有 {count} 个同名但原文不同的 Skill；说明 JSON 按名称保存，因此未自动补全。',
-        addTag: '＋ 标签', tagPanelFor: '为 {name} 选择标签', tagPanelHint: '勾选即保存，可多选；新建的标签会自动贴给当前 Skill。', tagsSaved: '标签已保存', tagCreated: '标签已创建', tagUpdated: '标签已更新', tagDeleted: '标签已删除', tagSaveError: '标签保存失败，请重试。', tagNameInvalid: '标签名称需为 1–12 个字。', tagDuplicate: '已有同名标签。',
-        newTagName: '新标签名称', createTag: '新建并贴上', tagColor: '标签颜色', managerNewTag: '新建标签', managerNewTagHint: '新标签只加入标签库，不会自动贴给任何 Skill；可在卡片上按需添加。', createGlobalTag: '新建标签', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', presetLocked: '预置标签：不可删除，可改名或换色', filterGroupLabel: '按标签筛选', showAllTags: '展开全部（{count}）', showAllTagsAria: '展开全部标签，共 {count} 个', collapseTags: '收起标签', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
+        addTag: '＋ 标签', tagPanelFor: '为 {name} 选择标签', tagPanelHint: '勾选后点“保存”才会生效，可多选；新建的标签也会一并保存并贴给当前 Skill。', tagsSaved: '标签已保存', tagCreated: '标签已创建', tagUpdated: '标签已更新', tagDeleted: '标签已删除', tagSaveError: '标签保存失败，请重试。', tagNameInvalid: '标签名称需为 1–12 个字。', tagDuplicate: '已有同名标签。',
+        newTagName: '新标签名称', tagColor: '标签颜色', managerNewTag: '新建标签', managerNewTagHint: '新标签只加入标签库，不会自动贴给任何 Skill；可在卡片上按需添加。', createGlobalTag: '新建标签', manageTags: '管理标签', closeManager: '关闭标签管理', closePanel: '关闭标签面板', builtinLocked: '系统标签：自动贴给 DSH 内置 Skill，不能改名或删除', presetLocked: '预置标签：不可删除，可改名或换色', filterGroupLabel: '按标签筛选', showAllTags: '展开全部（{count}）', showAllTagsAria: '展开全部标签，共 {count} 个', collapseTags: '收起标签', tagUsage: '{count} 个 Skill 使用', saveTag: '保存', deleteTag: '删除', deleteTagTitle: '删除标签“{name}”？', deleteTagWarning: '将从 {count} 个 Skill 上移除该标签，此操作不可撤销。', confirmDelete: '确认删除', tagNameLabel: '标签名称',
         editTag: '编辑', editTagColor: '改色', tagFieldName: '名称', tagFieldColor: '颜色', tagSaving: '保存中…', tagDeleting: '删除中…', tagSaved: '已保存', tagUnsaved: '有未保存的修改', tagUnsavedShort: '未保存', tagKeepEditing: '继续编辑', tagDiscard: '放弃修改',
       },
       en: {
@@ -172,8 +172,8 @@ window.__ModuleLoader__.load({
         unsafe: 'The draft or selection changed, so this skill cannot be safely located. Edit it in the composer instead.', changed: 'The draft changed or is being sent. Try again; the previous content was not overwritten.',
         installedFrom: 'Installed from: ', installedAt: 'Installed: ', modifiedAfterInstall: 'Modified after install',
         completeSummaries: 'Complete descriptions', stopSummarizing: 'Stop', summarizing: 'Asking the model for descriptions…', summaryProgress: 'Completed {completed}; continuing with {remaining} remaining…', summaryDone: 'Completed {completed} descriptions.', summaryUpToDate: 'Every skill already has a description.', summaryCancelled: 'Stopped after completing {completed}; {remaining} remain.', summaryStopped: 'Completed {completed}; {remaining} remain. Try again later.', summaryFailed: '“{name}” failed; completed {completed} and {remaining} remain. Try again later.', summaryError: 'Could not complete descriptions. Try again later.', summaryNoModel: 'No model is available for this session.', summaryConflicts: '{count} same-name skill(s) have different source text and were not auto-filled because the JSON is keyed by name.',
-        addTag: '＋ Tag', tagPanelFor: 'Choose tags for {name}', tagPanelHint: 'Selections save immediately. New tags are applied to this skill.', tagsSaved: 'Tags saved', tagCreated: 'Tag created', tagUpdated: 'Tag updated', tagDeleted: 'Tag deleted', tagSaveError: 'Could not save tags. Try again.', tagNameInvalid: 'Tag names must be 1–12 characters.', tagDuplicate: 'A tag with this name already exists.',
-        newTagName: 'New tag name', createTag: 'Create and apply', tagColor: 'Tag color', managerNewTag: 'New tag', managerNewTagHint: 'New tags are added to the library only. Apply them from a skill card when needed.', createGlobalTag: 'Create tag', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', presetLocked: 'Preset tag: cannot be deleted; you can rename or recolor it', filterGroupLabel: 'Filter by tag', showAllTags: 'Show all ({count})', showAllTagsAria: 'Show all {count} tags', collapseTags: 'Collapse tags', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
+        addTag: '＋ Tag', tagPanelFor: 'Choose tags for {name}', tagPanelHint: 'Changes apply only when you click Save. Pick as many as you need; a new tag is saved and attached to this skill at the same time.', tagsSaved: 'Tags saved', tagCreated: 'Tag created', tagUpdated: 'Tag updated', tagDeleted: 'Tag deleted', tagSaveError: 'Could not save tags. Try again.', tagNameInvalid: 'Tag names must be 1–12 characters.', tagDuplicate: 'A tag with this name already exists.',
+        newTagName: 'New tag name', tagColor: 'Tag color', managerNewTag: 'New tag', managerNewTagHint: 'New tags are added to the library only. Apply them from a skill card when needed.', createGlobalTag: 'Create tag', manageTags: 'Manage tags', closeManager: 'Close tag manager', closePanel: 'Close tag panel', builtinLocked: 'System tag: automatic for DSH built-in skills; it cannot be renamed or deleted', presetLocked: 'Preset tag: cannot be deleted; you can rename or recolor it', filterGroupLabel: 'Filter by tag', showAllTags: 'Show all ({count})', showAllTagsAria: 'Show all {count} tags', collapseTags: 'Collapse tags', tagUsage: '{count} skill(s) using it', saveTag: 'Save', deleteTag: 'Delete', deleteTagTitle: 'Delete tag “{name}”?', deleteTagWarning: 'It will be removed from {count} skill(s). This cannot be undone.', confirmDelete: 'Delete tag', tagNameLabel: 'Tag name',
         editTag: 'Edit', editTagColor: 'Recolor', tagFieldName: 'Name', tagFieldColor: 'Color', tagSaving: 'Saving…', tagDeleting: 'Deleting…', tagSaved: 'Saved', tagUnsaved: 'Unsaved changes', tagUnsavedShort: 'Unsaved', tagKeepEditing: 'Keep editing', tagDiscard: 'Discard',
       },
     };
@@ -220,6 +220,28 @@ window.__ModuleLoader__.load({
       const ids = Array.isArray(skill?.tagIds) ? skill.tagIds : [];
       return (Array.isArray(tags) ? tags : []).filter(tag => ids.includes(tag.id));
     };
+    const sameTagIds = (left, right) => {
+      const a = new Set(Array.isArray(left) ? left : []);
+      const b = new Set(Array.isArray(right) ? right : []);
+      return a.size === b.size && [...a].every(id => b.has(id));
+    };
+    // The skill tag panel edits a local draft. Saving applies the checkbox
+    // selection and, when a name was typed, creates the new tag attached to
+    // the same skill. Built-in tags are never part of the submitted list.
+    const planTagSave = ({ savedIds, draftIds, tags, rawName }) => {
+      const list = Array.isArray(tags) ? tags : [];
+      const known = list.filter(tag => !tag.builtin).map(tag => tag.id);
+      const draft = new Set(Array.isArray(draftIds) ? draftIds : []);
+      const saved = new Set(Array.isArray(savedIds) ? savedIds : []);
+      const ids = known.filter(id => draft.has(id));
+      const baseline = known.filter(id => saved.has(id));
+      const raw = typeof rawName === 'string' ? rawName : '';
+      const name = safeTagName(raw);
+      const selectionChanged = !sameTagIds(ids, baseline);
+      if (raw.trim() && !name) return { ok: false, error: 'invalid-name', name: '', ids, selectionChanged, changed: false };
+      if (name && list.some(tag => tag.name.toLowerCase() === name.toLowerCase())) return { ok: false, error: 'duplicate-name', name: '', ids, selectionChanged, changed: false };
+      return { ok: true, error: '', name, ids, selectionChanged, changed: selectionChanged || !!name };
+    };
     const matchesTagFilter = (skill, filter, tags) => {
       const ids = Array.isArray(skill?.tagIds) ? skill.tagIds : [];
       const available = Array.isArray(tags) ? tags : [];
@@ -258,7 +280,7 @@ window.__ModuleLoader__.load({
         return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
       } catch { return ''; }
     };
-    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, isProtectedTag, isTagCardDirty, sortTagsByUsage, wrappedRowCount, fitFilterTags, TAG_COLORS });
+    if (typeof require.__skillCatalogTest === 'function') require.__skillCatalogTest(createDraftSkillController, { requestTagAction, requestSummaryBatch, createSummaryController, readJsonResponse, getJson, safeInstallUrl, safeTagName, tagsForSkill, matchesTagFilter, isProtectedTag, isTagCardDirty, sortTagsByUsage, wrappedRowCount, fitFilterTags, sameTagIds, planTagSave, TAG_COLORS });
     function Icon() {
       // Lucide book-open-check v1.69.0 (ISC); see README for source and license notice.
       return h('svg', { viewBox: '0 0 24 24', width: 17, height: 17, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
@@ -350,6 +372,7 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = React.useState(false);
       const [tagBusy, setTagBusy] = React.useState(false);
       const [tagEditor, setTagEditor] = React.useState(null);
+      const [tagDraft, setTagDraft] = React.useState(null);
       const [tagManager, setTagManager] = React.useState(false);
       const [newTag, setNewTag] = React.useState({ name: '', color: TAG_COLORS[0] });
       const [managerNewTag, setManagerNewTag] = React.useState({ name: '', color: TAG_COLORS[0] });
@@ -390,7 +413,7 @@ window.__ModuleLoader__.load({
         if (!activeSession) { setSummaryState(null); return; }
         const sessionId = activeSession.sessionId;
         const controller = new AbortController();
-        tagInFlight.current = false; setTagBusy(false); setTagEditor(null); setTagManager(false);
+        tagInFlight.current = false; setTagBusy(false); setTagEditor(null); setTagDraft(null); setTagManager(false);
         setNewTag({ name: '', color: TAG_COLORS[0] }); setManagerNewTag({ name: '', color: TAG_COLORS[0] }); clearTagCardState();
         setTagFeedback(null);
         summaryController.current.cancel(); summaryAbort.current?.abort(); summaryAbort.current = null; setSummaryState(null);
@@ -458,6 +481,7 @@ window.__ModuleLoader__.load({
       }
       function closeTagEditor() {
         setTagEditor(null);
+        setTagDraft(null);
         setNewTag({ name: '', color: TAG_COLORS[0] });
         setTagFeedback(null);
       }
@@ -494,36 +518,35 @@ window.__ModuleLoader__.load({
       function toggleTagEditor(skill) {
         const key = identity(skill);
         if (tagEditor === key) closeTagEditor();
-        else { setTagEditor(key); setNewTag({ name: '', color: TAG_COLORS[0] }); setTagFeedback(null); }
+        else { setTagEditor(key); setTagDraft(null); setNewTag({ name: '', color: TAG_COLORS[0] }); setTagFeedback(null); }
       }
       function openTagManager() {
         clearTagCardState();
         setManagerNewTag({ name: '', color: TAG_COLORS[0] });
         setTagEditor(null);
+        setTagDraft(null);
+        setNewTag({ name: '', color: TAG_COLORS[0] });
         setTagFeedback(null);
         setTagManager(true);
       }
-      async function sendTagMutation(action, params, successMessage, duplicateMessage = t.tagSaveError) {
+      async function requestTagMutation(action, params) {
         const sessionId = activeSession.sessionId;
-        if (tagInFlight.current) return null;
-        if (!catalog || catalog.sessionId !== sessionId || catalog.revision !== revision || view()?.sessionId !== sessionId) return null;
+        if (tagInFlight.current) return { error: { code: 'busy' } };
+        if (!catalog || catalog.sessionId !== sessionId || catalog.revision !== revision || view()?.sessionId !== sessionId) return { error: { code: 'stale' } };
         const controller = requestController.current;
-        if (!controller || controller.signal.aborted) return null;
+        if (!controller || controller.signal.aborted) return { error: { code: 'stale' } };
         tagInFlight.current = true;
         setTagBusy(true);
         setTagFeedback(null);
         try {
           const data = await requestTagAction(sessionId, action, params, controller.signal);
-          if (controller.signal.aborted || view()?.sessionId !== sessionId) return null;
+          if (controller.signal.aborted || view()?.sessionId !== sessionId) return { error: { code: 'stale' } };
           if (!validTagCatalog(data)) throw new Error('Invalid tag response');
           setCatalog({ sessionId, revision, ...data });
-          setTagFeedback({ kind: 'notice', text: successMessage });
-          return data;
+          return { data };
         } catch (e) {
-          if (!controller.signal.aborted && view()?.sessionId === sessionId) {
-            setTagFeedback({ kind: 'error', text: e?.code === 'duplicate-name' ? duplicateMessage : t.tagSaveError });
-          }
-          return null;
+          if (!controller.signal.aborted && view()?.sessionId === sessionId) return { error: { code: e?.code || 'network', message: e?.message || '' } };
+          return { error: { code: 'stale' } };
         } finally {
           if (!controller.signal.aborted) {
             tagInFlight.current = false;
@@ -531,19 +554,66 @@ window.__ModuleLoader__.load({
           }
         }
       }
-      async function toggleSkillTag(skill, tag) {
-        if (!tag || tag.builtin || tagBusy || tagInFlight.current) return;
-        const selected = tagsForSkill(skill, currentTags).filter(item => !item.builtin).map(item => item.id);
-        const next = selected.includes(tag.id) ? selected.filter(id => id !== tag.id) : [...selected, tag.id];
-        await sendTagMutation('assign', { identity: identity(skill), tags: next.join(',') }, t.tagsSaved);
+      async function sendTagMutation(action, params, successMessage, duplicateMessage = t.tagSaveError) {
+        const result = await requestTagMutation(action, params);
+        if (result.error) {
+          if (result.error.code !== 'busy' && result.error.code !== 'stale') {
+            setTagFeedback({ kind: 'error', text: result.error.code === 'duplicate-name' ? duplicateMessage : t.tagSaveError });
+          }
+          return null;
+        }
+        setTagFeedback({ kind: 'notice', text: successMessage });
+        return result.data;
       }
-      async function createTag(skill) {
-        const name = safeTagName(newTag.name);
-        if (!name) { setTagFeedback({ kind: 'error', text: t.tagNameInvalid }); return; }
-        if (tagBusy || tagInFlight.current) return;
-        if (currentTags.some(tag => tag.name.toLowerCase() === name.toLowerCase())) { setTagFeedback({ kind: 'error', text: t.tagDuplicate }); return; }
-        const data = await sendTagMutation('create', { identity: identity(skill), name, color: TAG_COLORS.includes(newTag.color) ? newTag.color : TAG_COLORS[0] }, t.tagCreated, t.tagDuplicate);
-        if (data) setNewTag({ name: '', color: TAG_COLORS[0] });
+      function toggleSkillTag(skill, tag) {
+        if (!tag || tag.builtin || tagBusy || tagInFlight.current) return;
+        const key = identity(skill);
+        setTagDraft(prev => {
+          const current = prev && prev.key === key ? prev.selected : tagsForSkill(skill, currentTags).filter(item => !item.builtin).map(item => item.id);
+          return { key, selected: current.includes(tag.id) ? current.filter(id => id !== tag.id) : [...current, tag.id] };
+        });
+        setTagFeedback(null);
+      }
+      async function saveSkillTags(skill) {
+        if (!skill || tagBusy || tagInFlight.current) return;
+        const key = identity(skill);
+        if (tagEditor !== key || !catalog) return;
+        const savedIds = tagsForSkill(skill, currentTags).filter(item => !item.builtin).map(item => item.id);
+        const draftIds = tagDraft && tagDraft.key === key ? tagDraft.selected : savedIds;
+        const plan = planTagSave({ savedIds, draftIds, tags: currentTags, rawName: newTag.name });
+        if (!plan.ok) {
+          setTagFeedback({ kind: 'error', text: plan.error === 'invalid-name' ? t.tagNameInvalid : t.tagDuplicate });
+          return;
+        }
+        if (!plan.changed) return;
+        setTagFeedback(null);
+        let createdId = null;
+        if (plan.name) {
+          const knownIds = new Set(currentTags.map(tag => tag.id));
+          const color = TAG_COLORS.includes(newTag.color) ? newTag.color : TAG_COLORS[0];
+          const created = await requestTagMutation('create', { identity: key, name: plan.name, color });
+          if (created.error) {
+            setTagFeedback({ kind: 'error', text: created.error.code === 'duplicate-name' ? t.tagDuplicate : t.tagSaveError });
+            return;
+          }
+          const fresh = created.data.tags.find(tag => !knownIds.has(tag.id));
+          if (!fresh) { setTagFeedback({ kind: 'error', text: t.tagSaveError }); return; }
+          createdId = fresh.id;
+          setNewTag({ name: '', color: TAG_COLORS[0] });
+          // The server attaches the new tag right away. Keep the remaining
+          // checkbox edits as a draft so a failed second step can be retried.
+          setTagDraft({ key, selected: [...plan.ids, createdId] });
+        }
+        if (!createdId || plan.selectionChanged) {
+          const desired = createdId ? [...plan.ids, createdId] : plan.ids;
+          const assigned = await requestTagMutation('assign', { identity: key, tags: desired.join(',') });
+          if (assigned.error) {
+            setTagFeedback({ kind: 'error', text: t.tagSaveError });
+            return;
+          }
+        }
+        setTagDraft(null);
+        setTagFeedback({ kind: 'notice', text: t.tagsSaved });
       }
       async function createManagedTag() {
         const name = safeTagName(managerNewTag.name);
@@ -928,6 +998,10 @@ window.__ModuleLoader__.load({
               const editorOpen = tagEditor === skillKey;
               const panelLabel = t.tagPanelFor.replace('{name}', skill.name);
               const choices = currentTags.filter(tag => !tag.builtin || skill.source === 'bundled' || skillTags.some(item => item.id === tag.id));
+              const savedIds = skillTags.filter(tag => !tag.builtin).map(tag => tag.id);
+              const draftIds = editorOpen && tagDraft && tagDraft.key === skillKey ? tagDraft.selected : savedIds;
+              const draftChanged = !sameTagIds(draftIds, savedIds);
+              const canSave = draftChanged || !!safeTagName(newTag.name);
               return h('article', { className: 'sc-card', key: skillKey },
                 h('div', { className: 'sc-card-head' }, h('div', null, h('div', { className: 'sc-name' }, skill.name), h('div', { className: 'sc-origin' }, sourceNames[language][skill.source] || t.unknownSource)), btn(t.explain + ' ' + (open ? '⌃' : '⌄'), () => expand(skill), 'sc-text-button', { 'aria-expanded': !!open })),
                 localized.languageNotice && h('p', { className: 'sc-language-note', role: 'status' }, t[localized.languageNotice]),
@@ -939,16 +1013,17 @@ window.__ModuleLoader__.load({
                   h('div', { className: 'sc-tag-panel-head' }, h('strong', null, panelLabel), btn('×', closeTagEditor, 'sc-icon-button', { 'aria-label': t.closePanel })),
                   h('p', { className: 'sc-tag-hint' }, t.tagPanelHint),
                   h('div', { className: 'sc-tag-options' }, choices.map(tag => {
-                    const checked = skillTags.some(item => item.id === tag.id);
                     const locked = tag.builtin === true;
+                    const checked = locked ? skillTags.some(item => item.id === tag.id) : draftIds.includes(tag.id);
                     return h('label', { key: tag.id, className: 'sc-tag-option' + (locked ? ' sc-tag-option-locked' : '') + (checked ? ' sc-tag-option-on' : '') },
                       h('input', { type: 'checkbox', checked, disabled: locked || tagBusy, onChange: () => toggleSkillTag(skill, tag) }),
                       tagPill(tag));
                   })),
                   h('div', { className: 'sc-tag-create' },
-                    h('input', { className: 'sc-tag-name-input', type: 'text', placeholder: t.newTagName, 'aria-label': t.newTagName, maxLength: 12, value: newTag.name, disabled: tagBusy, onChange: e => setNewTag(prev => ({ ...prev, name: e.target.value })), onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); createTag(skill); } } }),
-                    h('div', { className: 'sc-swatches', role: 'radiogroup', 'aria-label': t.tagColor }, TAG_COLORS.map(color => h('button', { key: color, type: 'button', role: 'radio', 'aria-checked': newTag.color === color, 'aria-label': colorLabels[language][color], title: colorLabels[language][color], disabled: tagBusy, className: 'sc-swatch sc-swatch-' + color + (newTag.color === color ? ' sc-swatch-active' : ''), onClick: () => setNewTag(prev => ({ ...prev, color })) }))),
-                    btn(t.createTag, () => createTag(skill), 'sc-tag-create-button', { disabled: tagBusy || !safeTagName(newTag.name) })),
+                    h('input', { className: 'sc-tag-name-input', type: 'text', placeholder: t.newTagName, 'aria-label': t.newTagName, maxLength: 12, value: newTag.name, disabled: tagBusy, onChange: e => setNewTag(prev => ({ ...prev, name: e.target.value })), onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); saveSkillTags(skill); } } }),
+                    h('div', { className: 'sc-swatches', role: 'radiogroup', 'aria-label': t.tagColor }, TAG_COLORS.map(color => h('button', { key: color, type: 'button', role: 'radio', 'aria-checked': newTag.color === color, 'aria-label': colorLabels[language][color], title: colorLabels[language][color], disabled: tagBusy, className: 'sc-swatch sc-swatch-' + color + (newTag.color === color ? ' sc-swatch-active' : ''), onClick: () => setNewTag(prev => ({ ...prev, color })) })))),
+                  h('div', { className: 'sc-tag-actions' },
+                    btn(t.saveTag, () => saveSkillTags(skill), 'sc-tag-create-button sc-tag-save-button', { disabled: tagBusy || !canSave })),
                   tagFeedback && h('p', { className: tagFeedback.kind === 'error' ? 'sc-alert' : 'sc-notice', role: tagFeedback.kind === 'error' ? 'alert' : 'status' }, tagFeedback.text)),
                 evidence && h('p', { className: 'sc-evidence' }, t.evidence + evidence),
                 install && h('div', { className: 'sc-install' },
@@ -1092,7 +1167,7 @@ window.__ModuleLoader__.load({
 .sc-tag-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:9px 0 2px}.sc-tag-pills{display:flex;flex-wrap:wrap;gap:5px;min-width:0}.sc-tag-add{flex:none;padding:4px 10px;border:1px dashed var(--dsw-alias-border-l2);border-radius:999px;background:transparent;color:var(--dsw-alias-brand-primary);font:inherit;font-size:12px;line-height:1.35;cursor:pointer}.sc-tag-add:hover,.sc-tag-add-open{background:var(--dsw-alias-bg-layer-2);border-style:solid;border-color:var(--dsw-alias-brand-primary)}
 .sc-tag-panel{margin-top:10px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-2)}.sc-tag-panel-head,.sc-manager-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.sc-tag-panel-head{align-items:center}.sc-tag-panel-head strong{font-size:13px;overflow-wrap:anywhere}.sc-icon-button{flex:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:22px;line-height:1;padding:0 4px;cursor:pointer;border-radius:5px}.sc-icon-button:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1)}.sc-tag-hint{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary);margin:4px 0 9px}
 .sc-tag-options{display:flex;flex-wrap:wrap;gap:6px}.sc-tag-option{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 8px 4px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-1);font-size:12px;cursor:pointer;user-select:none}.sc-tag-option input{margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:inherit}.sc-tag-option .sc-tag{padding:0;border-color:transparent;background:transparent}.sc-tag-option-on{border-color:var(--dsw-alias-border-l2)}.sc-tag-option-locked{cursor:default;opacity:.82}
-.sc-tag-create{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--dsw-alias-border-l1)}.sc-tag-name-input,.sc-manager-name{box-sizing:border-box;height:30px;padding:0 8px;font:inherit;font-size:12px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:7px;outline:none}.sc-tag-name-input{flex:1 1 150px;min-width:0}.sc-tag-name-input:focus,.sc-manager-name:focus{border-color:var(--dsw-alias-brand-primary)}.sc-tag-name-input::placeholder{color:var(--dsw-alias-label-secondary)}
+.sc-tag-create{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--dsw-alias-border-l1)}.sc-tag-actions{display:flex;justify-content:flex-start;margin-top:8px}.sc-tag-name-input,.sc-manager-name{box-sizing:border-box;height:30px;padding:0 8px;font:inherit;font-size:12px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:7px;outline:none}.sc-tag-name-input{flex:1 1 150px;min-width:0}.sc-tag-name-input:focus,.sc-manager-name:focus{border-color:var(--dsw-alias-brand-primary)}.sc-tag-name-input::placeholder{color:var(--dsw-alias-label-secondary)}
 .sc-swatches{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.sc-swatch{flex:none;box-sizing:border-box;width:18px;height:18px;padding:0;border:2px solid transparent;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.sc-swatch:hover{transform:scale(1.12)}.sc-swatch-active{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.sc-swatch:disabled,.sc-tag-create-button:disabled,.sc-tag-save:disabled,.sc-tag-delete:disabled,.sc-delete-button:disabled{opacity:.5;cursor:default}.sc-tag-create-button{height:30px;padding:0 12px;border:0;border-radius:7px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);font:inherit;font-size:12px;font-weight:550;cursor:pointer}
 .sc-filter-tag{position:relative;padding-left:24px;color:color-mix(in srgb,var(--tag-c) 75%,var(--dsw-alias-label-primary))}.sc-filter-tag::before{content:'';position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--tag-c)}.sc-filter-tag.sc-selected{border-color:var(--tag-c);color:color-mix(in srgb,var(--tag-c) 70%,var(--dsw-alias-label-primary));background:color-mix(in srgb,var(--tag-c) 14%,transparent)}.sc-manage-tags{flex-shrink:0;border-style:dashed;color:var(--dsw-alias-brand-primary);font-weight:550}.sc-manage-tags:disabled{opacity:.48;cursor:default}
 .sc-tag-manager{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}.sc-manager-head{flex:none;padding:56px 24px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-manager-head h3{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:7px 0 0}.sc-manager-fixed{flex:none;padding:16px 24px 15px;border-bottom:1px solid var(--dsw-alias-border-l1)}.sc-manager-fixed .sc-alert,.sc-manager-fixed .sc-notice{margin:0 0 12px}.sc-manager-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 26px;box-sizing:border-box}

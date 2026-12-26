@@ -122,8 +122,10 @@ test('tags are server-backed, and the UI exposes colored multi-tag editing and m
   assert.match(render, /tagsForSkill\(skill, currentTags\)/);
   assert.match(render, /toggleTagEditor\(skill\)/);
   assert.match(render, /toggleSkillTag\(skill, tag\)/);
-  assert.match(render, /createTag\(skill\)/);
-  assert.match(render, /disabled: tagBusy \|\| !safeTagName\(newTag\.name\)/);
+  assert.match(render, /saveSkillTags\(skill\)/);
+  assert.match(render, /disabled: tagBusy \|\| !canSave/);
+  assert.doesNotMatch(render, /createTag\(skill\)/);
+  assert.doesNotMatch(render, /sendTagMutation|requestTagAction/);
   assert.match(render, /tag\.builtin/);
   assert.match(render, /skill\.provenance\?\.modified === true/);
   assert.match(render, /installedAt/);
@@ -137,6 +139,51 @@ test('tags are server-backed, and the UI exposes colored multi-tag editing and m
   assert.equal(api.isTagCardDirty({ id: 'builtin', name: '内置', color: 'blue', builtin: true }, { name: 'other', color: 'blue' }), false);
   assert.equal(api.isTagCardDirty({ id: 'builtin', name: '内置', color: 'blue', builtin: true }, { name: '内置', color: 'green' }), true);
   assert.match(code, /mutateTagCard\(tag\.id, 'update', \{ tagId: tag\.id, name, color: edit\.color \}/);
+});
+
+test('skill tag panel saves checkbox edits and new tags together only when Save is applied', () => {
+  assert.equal(typeof api?.planTagSave, 'function');
+  const tags = [
+    { id: 'builtin', name: '内置', color: 'blue', builtin: true },
+    { id: 'self', name: '自建', color: 'green' },
+    { id: 'matt', name: 'matt', color: 'teal' },
+    { id: 'design', name: '设计', color: 'red' },
+  ];
+  // No draft edits, no typed name: nothing is submitted.
+  let plan = api.planTagSave({ savedIds: ['self'], draftIds: ['self', 'builtin'], tags, rawName: '' });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.changed, false);
+  assert.equal(plan.selectionChanged, false);
+  assert.deepEqual(plan.ids, ['self']);
+  assert.equal(plan.name, '');
+  // Checkbox-only edits stay local; built-ins never enter the submitted list.
+  plan = api.planTagSave({ savedIds: ['self'], draftIds: ['builtin', 'self', 'matt', 'design'], tags, rawName: '   ' });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.changed, true);
+  assert.equal(plan.selectionChanged, true);
+  assert.deepEqual(plan.ids, ['self', 'matt', 'design']);
+  // Unchecking back to the saved state is not a change.
+  plan = api.planTagSave({ savedIds: ['self', 'matt'], draftIds: ['matt', 'self'], tags, rawName: '' });
+  assert.equal(plan.changed, false);
+  // A new name is trimmed and reported alongside the pending selection.
+  plan = api.planTagSave({ savedIds: ['self'], draftIds: ['self', 'matt'], tags, rawName: '  新标签  ' });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.name, '新标签');
+  assert.equal(plan.changed, true);
+  assert.equal(plan.selectionChanged, true);
+  assert.deepEqual(plan.ids, ['self', 'matt']);
+  // Duplicate and invalid names block the whole save instead of partially saving.
+  for (const rawName of ['matt', 'MATT', '自建']) {
+    plan = api.planTagSave({ savedIds: ['self'], draftIds: ['matt'], tags, rawName });
+    assert.equal(plan.ok, false, rawName);
+    assert.equal(plan.error, 'duplicate-name', rawName);
+  }
+  plan = api.planTagSave({ savedIds: [], draftIds: ['self'], tags, rawName: 'x'.repeat(13) });
+  assert.equal(plan.ok, false);
+  assert.equal(plan.error, 'invalid-name');
+  plan = api.planTagSave({ savedIds: [], draftIds: [], tags, rawName: '\u0000' });
+  assert.equal(plan.ok, false);
+  assert.equal(plan.error, 'invalid-name');
 });
 
 test('tag filter bar wraps, sorts by usage, folds after two rows, protects preset tags, and keeps the manager header and new-tag card fixed above a scrollable list', () => {
