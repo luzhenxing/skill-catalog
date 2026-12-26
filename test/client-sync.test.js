@@ -132,7 +132,7 @@ test('tags are server-backed, and the UI exposes colored multi-tag editing and m
   assert.match(code, /sendTagMutation\('update'/);
 });
 
-test('tag filter bar wraps, sorts by usage, folds after two rows, and protects preset tags from deletion', () => {
+test('tag filter bar wraps, sorts by usage, folds after two rows, protects preset tags, and keeps the manager title fixed over a scrollable body', () => {
   assert.equal(typeof api?.isProtectedTag, 'function');
   assert.equal(typeof api?.fitFilterTags, 'function');
   assert.equal(api.isProtectedTag({ id: 'self', name: '自建' }), true);
@@ -175,6 +175,20 @@ test('tag filter bar wraps, sorts by usage, folds after two rows, and protects p
   assert.match(manager, /!protectedTag && btn\(t\.deleteTag/);
   assert.match(manager, /tag\.builtin === true \? t\.builtinLocked : t\.presetLocked/);
   assert.match(code, /if \(!tag \|\| isProtectedTag\(tag\) \|\| tagBusy/);
+
+  const managerMarkup = code.slice(code.indexOf("tagManager && currentCatalog && h('section'"), code.indexOf('const css = `'));
+  const headAt = managerMarkup.indexOf("className: 'sc-manager-head'");
+  const scrollAt = managerMarkup.indexOf("className: 'sc-manager-scroll'");
+  const createAt = managerMarkup.indexOf("className: 'sc-manager-create'");
+  const listAt = managerMarkup.indexOf("className: 'sc-manager-list'");
+  assert.ok(headAt >= 0 && scrollAt > headAt && createAt > scrollAt && listAt > createAt);
+  assert.doesNotMatch(managerMarkup.slice(headAt, scrollAt), /sc-manager-(scroll|create|list)/);
+  assert.match(managerMarkup.slice(scrollAt, createAt), /tagFeedback/);
+  assert.match(css, /\.sc-tag-manager\{[^}]*overflow:hidden/);
+  assert.doesNotMatch(css, /\.sc-tag-manager\{[^}]*overflow-y:auto/);
+  assert.match(css, /\.sc-manager-head\{[^}]*padding:56px 24px 14px/);
+  assert.match(css, /\.sc-manager-scroll\{[^}]*flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain/);
+  assert.match(css, /@media\(max-width:440px\)\{\.sc-manager-head\{padding:56px 16px 12px\}\.sc-manager-scroll\{padding:12px 16px 18px\}/);
 });
 
 test('summary completion is an explicit same-origin POST for the current session', async () => {
