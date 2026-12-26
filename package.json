@@ -1,0 +1,22 @@
+{
+  "name": "@local/skill-catalog",
+  "version": "1.0.0",
+  "description": "Current-session Skill catalog and safe multi-Skill draft controls",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check index.js && node --check catalog-core.js && node --check mark-store.js && node --check client.js && node --check bilingual.js && node --check summary-completion.js"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "catalog-core.js", "mark-store.js", "bilingual.js", "curated-summaries.json", "summary-completion.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-conversation"] }
+  }
+}
